@@ -1,4 +1,4 @@
-package com.senura.model;
+package com.librarymanagementsystem.model;
 
 import java.time.LocalDate;
 

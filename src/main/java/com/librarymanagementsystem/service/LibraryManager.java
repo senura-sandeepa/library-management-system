@@ -1,23 +1,23 @@
-package com.senura.service;
+package com.librarymanagementsystem.service;
 
-import com.senura.database.DatabaseConnection;
+import com.librarymanagementsystem.database.DatabaseConnection;
+import com.librarymanagementsystem.interfaces.LibraryOperations;
+import com.librarymanagementsystem.model.*;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-
-import com.senura.interfaces.LibraryOperations;
-import com.senura.model.*;
-
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 
 public class LibraryManager implements LibraryOperations {
 
-    // Direct dependency on a concrete notification service
-    private EmailNotificationService notificationService =
-            new EmailNotificationService();
+    private final EmailNotificationService notificationService;
+
+    public LibraryManager(EmailNotificationService notificationService) {
+        this.notificationService = notificationService;
+    }
 
     // Book management
     @Override

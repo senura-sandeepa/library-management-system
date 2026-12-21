@@ -1,4 +1,4 @@
-package com.senura.model;
+package com.librarymanagementsystem.model;
 
 public abstract class Member {
     protected String memberId;

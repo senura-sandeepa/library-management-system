@@ -1,7 +1,7 @@
-package com.senura.service;
+package com.librarymanagementsystem.service;
 
-import com.senura.model.Member;
-import com.senura.model.Book;
+import com.librarymanagementsystem.model.Book;
+import com.librarymanagementsystem.model.Member;
 
 public class EmailNotificationService {
 

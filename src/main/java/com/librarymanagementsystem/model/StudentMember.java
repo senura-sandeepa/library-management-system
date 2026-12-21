@@ -1,4 +1,4 @@
-package com.senura.model;
+package com.librarymanagementsystem.model;
 
 public class StudentMember extends Member {
 

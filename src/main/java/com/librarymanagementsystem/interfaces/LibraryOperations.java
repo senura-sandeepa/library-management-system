@@ -1,7 +1,7 @@
-package com.senura.interfaces;
+package com.librarymanagementsystem.interfaces;
 
-import com.senura.model.Book;
-import com.senura.model.Member;
+import com.librarymanagementsystem.model.Book;
+import com.librarymanagementsystem.model.Member;
 
 public interface LibraryOperations {
 
