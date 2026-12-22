@@ -1,0 +1,67 @@
+@startuml srp-before
+!include style.iuml
+interface LibraryOperations
+class LibraryManager #FEE2E2 {
+  - notificationService : EmailNotificationService
+  .. book storage and display ..
+  + addBook(book : Book) : void
+  + removeBook(isbn : String) : void
+  + displayBooks() : void
+  - findBook(isbn : String) : Book
+  .. member storage and display ..
+  + registerMember(member : Member) : void
+  + displayMembers() : void
+  - findMember(memberId : String) : Member
+  .. loan rules, SQL and messages ..
+  + borrowBook(memberId : String, isbn : String) : void
+  + returnBook(memberId : String, isbn : String) : void
+  .. fine rule and SQL ..
+  + calculateFine(memberId : String, isbn : String) : double
+  .. notification ..
+  + sendNotification(member : Member, book : Book) : void
+  .. report query and layout ..
+  + generateLoanReport() : void
+}
+class DatabaseConnection {
+  + {static} getConnection() : Connection
+}
+class EmailNotificationService {
+  + sendBorrowNotification(member : Member, book : Book) : void
+  + sendReturnNotification(member : Member, book : Book) : void
+}
+class Book {
+  - isbn : String
+  - title : String
+  - author : String
+  - available : boolean
+}
+abstract class Member {
+  # memberId : String
+  # name : String
+  # email : String
+  + {abstract} borrowBook(book : Book) : void
+}
+class StudentMember
+class GuestMember
+class Loan {
+  - borrowDate : LocalDate
+  - dueDate : LocalDate
+  - returnDate : LocalDate
+}
+LibraryOperations <|.. LibraryManager
+LibraryManager ..> DatabaseConnection : SQL in 11 methods
+LibraryManager --> EmailNotificationService
+LibraryManager ..> Book
+LibraryManager ..> Member
+LibraryManager ..> StudentMember
+LibraryManager ..> GuestMember
+Member <|-- StudentMember
+Member <|-- GuestMember
+Loan --> Book
+Loan --> Member
+note right of LibraryManager
+  SRP violation: one class holds
+  storage, loan rules, the fine rule,
+  notification and console output.
+end note
+@enduml
