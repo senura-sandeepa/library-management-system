@@ -37,6 +37,9 @@ class PresentationTest {
     @Test
     void memberListRejectsUnsupportedMemberType() {
         Member custom = new Member("M099", "Alex", "alex@example.com") {
+            @Override
+            public void borrowBook(Book book) {
+            }
         };
         assertThrows(IllegalArgumentException.class,
                 () -> new ReportGenerator().memberList(List.of(custom)));
