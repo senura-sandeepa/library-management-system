@@ -1,4 +1,4 @@
-package com.librarymanagementsystem.solid.srp.repository;
+package com.librarymanagementsystem.repository;
 
 import com.librarymanagementsystem.database.DatabaseConnection;
 import com.librarymanagementsystem.model.Loan;

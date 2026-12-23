@@ -4,9 +4,9 @@ left to right direction
 skinparam ranksep 35
 skinparam nodesep 18
 interface LibraryOperations
-class LibraryFacade #DCFCE7 {
-  same 10 operations
-  as LibraryManager
+class LibraryManager #DCFCE7 {
+  coordinates the 10
+  LibraryOperations
 }
 package presentation {
   class ReportGenerator #DCFCE7 {
@@ -65,14 +65,14 @@ package repository {
   }
 }
 class DatabaseConnection
-LibraryOperations <|.. LibraryFacade
-LibraryFacade --> ReportGenerator
-LibraryFacade --> ReceiptPrinter
-LibraryFacade --> LoanService
-LibraryFacade --> FineCalculator
-LibraryFacade --> EmailNotificationService
-LibraryFacade --> BookInventoryService
-LibraryFacade --> MemberRepository
+LibraryOperations <|.. LibraryManager
+LibraryManager --> ReportGenerator
+LibraryManager --> ReceiptPrinter
+LibraryManager --> LoanService
+LibraryManager --> FineCalculator
+LibraryManager --> EmailNotificationService
+LibraryManager --> BookInventoryService
+LibraryManager --> MemberRepository
 LoanService --> MemberValidator
 LoanService --> BookInventoryService
 LoanService --> LoanRepository

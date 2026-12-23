@@ -1,12 +1,11 @@
-package com.librarymanagementsystem.solid.srp;
+package com.librarymanagementsystem.service;
 
 import com.librarymanagementsystem.model.GuestMember;
 import com.librarymanagementsystem.model.StudentMember;
-import com.librarymanagementsystem.solid.srp.service.LoanRejectedException;
-import com.librarymanagementsystem.solid.srp.service.MemberValidator;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 class MemberValidatorTest {
 

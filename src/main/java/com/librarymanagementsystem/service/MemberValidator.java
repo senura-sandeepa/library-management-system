@@ -1,4 +1,4 @@
-package com.librarymanagementsystem.solid.srp.service;
+package com.librarymanagementsystem.service;
 
 import com.librarymanagementsystem.model.GuestMember;
 import com.librarymanagementsystem.model.Member;

@@ -1,9 +1,8 @@
-package com.librarymanagementsystem.solid.srp;
+package com.librarymanagementsystem.service;
 
 import com.librarymanagementsystem.model.Book;
 import com.librarymanagementsystem.model.Loan;
 import com.librarymanagementsystem.model.StudentMember;
-import com.librarymanagementsystem.solid.srp.service.FineCalculator;
 import org.junit.jupiter.api.Test;
 
 import java.time.LocalDate;
