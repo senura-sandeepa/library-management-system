@@ -3,6 +3,8 @@ package com.librarymanagementsystem.service;
 import com.librarymanagementsystem.database.DatabaseConnection;
 import com.librarymanagementsystem.interfaces.LibraryOperations;
 import com.librarymanagementsystem.model.*;
+import com.librarymanagementsystem.strategy.LoanRules;
+import com.librarymanagementsystem.strategy.LoanRulesRegistry;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -14,9 +16,24 @@ import java.time.temporal.ChronoUnit;
 public class LibraryManager implements LibraryOperations {
 
     private final EmailNotificationService notificationService;
+    private final LoanRulesRegistry loanRulesRegistry;
 
+    /**
+     * Creates a manager with the application's default loan and fine rules.
+     */
     public LibraryManager(EmailNotificationService notificationService) {
+        this(notificationService, LoanRulesRegistry.defaults());
+    }
+
+    /**
+     * Constructor injection keeps loan and fine policies replaceable without
+     * changing this service.
+     */
+    public LibraryManager(
+            EmailNotificationService notificationService,
+            LoanRulesRegistry loanRulesRegistry) {
         this.notificationService = notificationService;
+        this.loanRulesRegistry = loanRulesRegistry;
     }
 
     // Book management
@@ -167,8 +184,11 @@ public class LibraryManager implements LibraryOperations {
             return;
         }
 
+        String memberType = member instanceof StudentMember ? "STUDENT" : "GUEST";
+        LoanRules loanRules = loanRulesRegistry.rulesFor(memberType);
+
         LocalDate borrowDate = LocalDate.now();
-        LocalDate dueDate = borrowDate.plusDays(14);
+        LocalDate dueDate = borrowDate.plusDays(loanRules.loanPolicy().loanDays());
 
         String updateBookSQL =
                 "UPDATE books SET available = false WHERE isbn = ?";
@@ -288,11 +308,12 @@ public class LibraryManager implements LibraryOperations {
     public double calculateFine(String memberId, String isbn) {
 
         String sql = """
-            SELECT due_date
-            FROM loans
-            WHERE member_id = ?
-            AND isbn = ?
-            AND return_date IS NULL
+            SELECT l.due_date, m.member_type
+            FROM loans l
+            JOIN members m ON m.member_id = l.member_id
+            WHERE l.member_id = ?
+            AND l.isbn = ?
+            AND l.return_date IS NULL
             """;
 
         try (Connection connection = DatabaseConnection.getConnection();
@@ -311,9 +332,9 @@ public class LibraryManager implements LibraryOperations {
                         dueDate, LocalDate.now()
                 );
 
-                if (overdueDays > 0) {
-                    return overdueDays * 50.0;
-                }
+                String memberType = resultSet.getString("member_type");
+                LoanRules loanRules = loanRulesRegistry.rulesFor(memberType);
+                return loanRules.fineStrategy().calculateFine(overdueDays);
             }
 
         } catch (SQLException e) {

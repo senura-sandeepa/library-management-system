@@ -5,6 +5,10 @@ import com.librarymanagementsystem.model.Book;
 import com.librarymanagementsystem.model.GuestMember;
 import com.librarymanagementsystem.model.Member;
 import com.librarymanagementsystem.model.StudentMember;
+import com.librarymanagementsystem.strategy.FixedDurationLoanPolicy;
+import com.librarymanagementsystem.strategy.FineCalculationStrategy;
+import com.librarymanagementsystem.strategy.LoanRules;
+import com.librarymanagementsystem.strategy.LoanRulesRegistry;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -26,6 +30,34 @@ class LibraryManagerTest {
         library = new LibraryManager(new EmailNotificationService());
         try (Connection connection = DatabaseConnection.getConnection();
              Statement statement = connection.createStatement()) {
+            statement.executeUpdate("""
+                    CREATE TABLE IF NOT EXISTS books (
+                        isbn VARCHAR(20) PRIMARY KEY,
+                        title VARCHAR(150) NOT NULL,
+                        author VARCHAR(100) NOT NULL,
+                        available BOOLEAN DEFAULT TRUE
+                    )
+                    """);
+            statement.executeUpdate("""
+                    CREATE TABLE IF NOT EXISTS members (
+                        member_id VARCHAR(20) PRIMARY KEY,
+                        name VARCHAR(100) NOT NULL,
+                        email VARCHAR(150) NOT NULL,
+                        member_type VARCHAR(20) NOT NULL
+                    )
+                    """);
+            statement.executeUpdate("""
+                    CREATE TABLE IF NOT EXISTS loans (
+                        loan_id INT AUTO_INCREMENT PRIMARY KEY,
+                        isbn VARCHAR(20) NOT NULL,
+                        member_id VARCHAR(20) NOT NULL,
+                        borrow_date DATE NOT NULL,
+                        due_date DATE NOT NULL,
+                        return_date DATE,
+                        FOREIGN KEY (isbn) REFERENCES books(isbn),
+                        FOREIGN KEY (member_id) REFERENCES members(member_id)
+                    )
+                    """);
             statement.executeUpdate("DELETE FROM loans");
             statement.executeUpdate("DELETE FROM books");
             statement.executeUpdate("DELETE FROM members");
@@ -105,6 +137,46 @@ class LibraryManagerTest {
                 assertFalse(rs.next());
             }
         }
+    }
+
+
+    @Test
+    void injectedRegistryControlsLoanDurationAndFineCalculation() throws SQLException {
+        LoanRulesRegistry customRegistry = LoanRulesRegistry.defaults();
+        FineCalculationStrategy customFine = overdueDays -> Math.max(0, overdueDays) * 7.0;
+        customRegistry.register("STUDENT", new LoanRules(
+                new FixedDurationLoanPolicy(21), customFine));
+
+        LibraryManager customLibrary = new LibraryManager(
+                new EmailNotificationService(), customRegistry);
+        customLibrary.addBook(new Book("OCP001", "Design Patterns", "GoF"));
+        customLibrary.registerMember(
+                new StudentMember("OCPM01", "Test Student", "ocp@example.com"));
+
+        customLibrary.borrowBook("OCPM01", "OCP001");
+
+        try (Connection connection = DatabaseConnection.getConnection();
+             PreparedStatement ps = connection.prepareStatement(
+                     "SELECT due_date FROM loans WHERE member_id = ? AND isbn = ?")) {
+            ps.setString(1, "OCPM01");
+            ps.setString(2, "OCP001");
+            try (ResultSet rs = ps.executeQuery()) {
+                assertTrue(rs.next());
+                assertEquals(LocalDate.now().plusDays(21),
+                        rs.getDate("due_date").toLocalDate());
+            }
+        }
+
+        try (Connection connection = DatabaseConnection.getConnection();
+             PreparedStatement ps = connection.prepareStatement(
+                     "UPDATE loans SET due_date = ? WHERE member_id = ? AND isbn = ?")) {
+            ps.setDate(1, java.sql.Date.valueOf(LocalDate.now().minusDays(3)));
+            ps.setString(2, "OCPM01");
+            ps.setString(3, "OCP001");
+            ps.executeUpdate();
+        }
+
+        assertEquals(21.0, customLibrary.calculateFine("OCPM01", "OCP001"));
     }
 
     private String fetchMemberType(String memberId) throws SQLException {
