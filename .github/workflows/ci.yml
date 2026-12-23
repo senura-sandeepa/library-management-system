@@ -40,11 +40,17 @@ jobs:
           java-version: "21"
           cache: maven
 
+      - name: Check code formatting (Spotless)
+        run: mvn -B spotless:check
+
+      - name: Build project
+        run: mvn -B test-compile
+
       - name: Initialize MySQL schema
         run: |
           mysql --protocol=tcp -h 127.0.0.1 -P 3306 -u root -proot < src/main/resources/db/migration/V1__create_initial_tables.sql
 
-      - name: Compile and run tests
+      - name: Run unit tests
         env:
           DB_URL: jdbc:mysql://127.0.0.1:3306/library_management_system?useSSL=false&allowPublicKeyRetrieval=true
           DB_USERNAME: root
