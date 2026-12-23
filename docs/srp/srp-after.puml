@@ -1,0 +1,84 @@
+@startuml srp-after
+!include style.iuml
+left to right direction
+skinparam ranksep 35
+skinparam nodesep 18
+interface LibraryOperations
+class LibraryFacade #DCFCE7 {
+  same 10 operations
+  as LibraryManager
+}
+package presentation {
+  class ReportGenerator #DCFCE7 {
+    + bookList(books) : String
+    + memberList(members) : String
+    + loanReport(loans) : String
+  }
+  class ReceiptPrinter #DCFCE7 {
+    - out : PrintStream
+    + borrowed(loan) : void
+    + returned(loan) : void
+    + rejected(reason) : void
+    + report(text) : void
+  }
+}
+package service {
+  class LoanService #DCFCE7 {
+    + borrow(memberId, isbn) : Loan
+    + returnBook(memberId, isbn) : Loan
+    + findActiveLoan(memberId, isbn) : Optional<Loan>
+    + listLoans() : List<Loan>
+  }
+  class FineCalculator #DCFCE7 {
+    + calculate(loan, onDate) : double
+  }
+  class MemberValidator #DCFCE7 {
+    + canBorrow(member) : boolean
+    + requireCanBorrow(member) : void
+  }
+  class BookInventoryService #DCFCE7 {
+    + addBook(book) : void
+    + removeBook(isbn) : boolean
+    + findBook(isbn) : Optional<Book>
+    + listBooks() : List<Book>
+    + requireAvailable(book) : void
+  }
+}
+class EmailNotificationService
+package repository {
+  class LoanRepository #DCFCE7 {
+    + saveCheckout(loan) : void
+    + saveReturn(loan) : void
+    + findActive(memberId, isbn) : Optional<Loan>
+    + findAll() : List<Loan>
+  }
+  class MemberRepository #DCFCE7 {
+    + save(member) : void
+    + findById(memberId) : Optional<Member>
+    + findAll() : List<Member>
+  }
+  class BookRepository #DCFCE7 {
+    + save(book) : void
+    + deleteByIsbn(isbn) : boolean
+    + findByIsbn(isbn) : Optional<Book>
+    + findAll() : List<Book>
+  }
+}
+class DatabaseConnection
+LibraryOperations <|.. LibraryFacade
+LibraryFacade --> ReportGenerator
+LibraryFacade --> ReceiptPrinter
+LibraryFacade --> LoanService
+LibraryFacade --> FineCalculator
+LibraryFacade --> EmailNotificationService
+LibraryFacade --> BookInventoryService
+LibraryFacade --> MemberRepository
+LoanService --> MemberValidator
+LoanService --> BookInventoryService
+LoanService --> LoanRepository
+LoanService --> MemberRepository
+BookInventoryService --> BookRepository
+LoanRepository ..> DatabaseConnection
+MemberRepository ..> DatabaseConnection
+BookRepository ..> DatabaseConnection
+@enduml
