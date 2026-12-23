@@ -47,7 +47,6 @@
                         <removeUnusedImports/>
                         <trimTrailingWhitespace/>
                         <endWithNewline/>
-                        <leadingTabsToSpaces>4</leadingTabsToSpaces>
                     </java>
                 </configuration>
             </plugin>
