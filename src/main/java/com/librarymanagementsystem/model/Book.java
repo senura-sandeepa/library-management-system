@@ -1,6 +1,6 @@
 package com.librarymanagementsystem.model;
 
-public class Book {
+public class Book implements CatalogItem {
 
     private String isbn;
     private String title;

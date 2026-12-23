@@ -155,14 +155,14 @@ public class LibraryManager implements LibraryOperations {
     public void borrowBook(String memberId, String isbn) {
 
         Member member = findMember(memberId);
-        Book book = findBook(isbn);
+        PhysicalBook book = findBook(isbn);
 
         if (member == null || book == null) {
             System.out.println("Member or book not found.");
             return;
         }
 
-        if (!book.isAvailable()) {
+        if (!book.borrowItem(memberId)) {
             System.out.println("Book is not available.");
             return;
         }
@@ -400,7 +400,7 @@ public class LibraryManager implements LibraryOperations {
         return null;
     }
 
-    private Book findBook(String isbn) {
+    private PhysicalBook findBook(String isbn) {
 
         String sql = "SELECT * FROM books WHERE isbn = ?";
 
@@ -413,7 +413,7 @@ public class LibraryManager implements LibraryOperations {
 
             if (resultSet.next()) {
 
-                Book book = new Book(
+                PhysicalBook book = new PhysicalBook(
                         resultSet.getString("isbn"),
                         resultSet.getString("title"),
                         resultSet.getString("author")
