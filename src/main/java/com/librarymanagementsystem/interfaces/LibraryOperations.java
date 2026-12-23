@@ -7,4 +7,5 @@ public interface LibraryOperations
                 Circulation,
                 FineCalculation,
                 Notification,
-                LoanReporting {}
+                
+        LoanReporting {} 
