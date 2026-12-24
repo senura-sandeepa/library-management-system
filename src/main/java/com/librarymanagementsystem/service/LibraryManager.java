@@ -1,433 +1,164 @@
 package com.librarymanagementsystem.service;
 
-import com.librarymanagementsystem.database.DatabaseConnection;
 import com.librarymanagementsystem.interfaces.LibraryOperations;
-import com.librarymanagementsystem.model.*;
+import com.librarymanagementsystem.model.Book;
+import com.librarymanagementsystem.model.Loan;
+import com.librarymanagementsystem.model.Member;
+import com.librarymanagementsystem.presentation.ReceiptPrinter;
+import com.librarymanagementsystem.presentation.ReportGenerator;
+import com.librarymanagementsystem.repository.BookRepository;
+import com.librarymanagementsystem.repository.DataAccessException;
+import com.librarymanagementsystem.repository.LoanRepository;
+import com.librarymanagementsystem.repository.MemberRepository;
+import com.librarymanagementsystem.strategy.LoanRulesRegistry;
 
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.sql.SQLException;
+import java.time.Clock;
 import java.time.LocalDate;
-import java.time.temporal.ChronoUnit;
 
+/**
+ * Reason to change: the order of the steps in a library operation.
+ *
+ * Coordinates the library operations behind LibraryOperations. It holds
+ * no SQL, no business rules and no message text, delegating each concern
+ * to its dedicated service, repository or presentation class.
+ */
 public class LibraryManager implements LibraryOperations {
 
-    private final EmailNotificationService notificationService;
+    private final BookInventoryService inventory;
+    private final MemberRepository members;
+    private final LoanService loanService;
+    private final FineCalculator fineCalculator;
+    private final EmailNotificationService notifications;
+    private final ReportGenerator reports;
+    private final ReceiptPrinter printer;
+    private final Clock clock;
 
+    /** Default MySQL-backed wiring; Member 5 (DIP) moves this wiring to AppContainer. */
     public LibraryManager(EmailNotificationService notificationService) {
-        this.notificationService = notificationService;
+        this(notificationService, LoanRulesRegistry.defaults());
     }
 
-    // Book management
+    /** Constructor injection keeps loan and fine policies replaceable without changing this coordinator. */
+    public LibraryManager(EmailNotificationService notificationService, LoanRulesRegistry loanRulesRegistry) {
+        this(
+                Clock.systemDefaultZone(),
+                new MemberRepository(),
+                new BookInventoryService(new BookRepository()),
+                new LoanRepository(),
+                new MemberValidator(),
+                new FineCalculator(loanRulesRegistry),
+                notificationService,
+                new ReportGenerator(),
+                new ReceiptPrinter(System.out),
+                loanRulesRegistry
+        );
+    }
+
+    private LibraryManager(Clock clock, MemberRepository members, BookInventoryService inventory,
+                           LoanRepository loanRepository, MemberValidator validator,
+                           FineCalculator fineCalculator, EmailNotificationService notifications,
+                           ReportGenerator reports, ReceiptPrinter printer,
+                           LoanRulesRegistry loanRulesRegistry) {
+        this(
+                inventory,
+                members,
+                new LoanService(members, inventory, validator, loanRepository, clock, loanRulesRegistry),
+                fineCalculator,
+                notifications,
+                reports,
+                printer,
+                clock
+        );
+    }
+
+    public LibraryManager(BookInventoryService inventory, MemberRepository members,
+                          LoanService loanService, FineCalculator fineCalculator,
+                          EmailNotificationService notifications, ReportGenerator reports,
+                          ReceiptPrinter printer, Clock clock) {
+        this.inventory = inventory;
+        this.members = members;
+        this.loanService = loanService;
+        this.fineCalculator = fineCalculator;
+        this.notifications = notifications;
+        this.reports = reports;
+        this.printer = printer;
+        this.clock = clock;
+    }
+
     @Override
     public void addBook(Book book) {
-
-        String sql = "INSERT INTO books (isbn, title, author, available) VALUES (?, ?, ?, ?)";
-
-        try (Connection connection = DatabaseConnection.getConnection();
-             PreparedStatement statement = connection.prepareStatement(sql)) {
-
-            statement.setString(1, book.getIsbn());
-            statement.setString(2, book.getTitle());
-            statement.setString(3, book.getAuthor());
-            statement.setBoolean(4, book.isAvailable());
-
-            statement.executeUpdate();
-
-            System.out.println("Book added: " + book.getTitle());
-
-        } catch (SQLException e) {
-            System.out.println("Error adding book: " + e.getMessage());
-        }
+        attempt("adding book", () -> {
+            inventory.addBook(book);
+            printer.bookAdded(book);
+        });
     }
 
     @Override
     public void removeBook(String isbn) {
-
-        String sql = "DELETE FROM books WHERE isbn = ?";
-
-        try (Connection connection = DatabaseConnection.getConnection();
-             PreparedStatement statement = connection.prepareStatement(sql)) {
-
-            statement.setString(1, isbn);
-
-            int rowsAffected = statement.executeUpdate();
-
-            if (rowsAffected > 0) {
-                System.out.println("Book removed.");
-            } else {
-                System.out.println("Book not found.");
-            }
-
-        } catch (SQLException e) {
-            System.out.println("Error removing book: " + e.getMessage());
-        }
+        attempt("removing book", () -> printer.bookRemoved(inventory.removeBook(isbn)));
     }
 
     @Override
     public void displayBooks() {
-
-        String sql = "SELECT * FROM books";
-
-        System.out.println("\n--- BOOK LIST ---");
-
-        try (Connection connection = DatabaseConnection.getConnection();
-             PreparedStatement statement = connection.prepareStatement(sql);
-             ResultSet resultSet = statement.executeQuery()) {
-
-            while (resultSet.next()) {
-
-                String isbn = resultSet.getString("isbn");
-                String title = resultSet.getString("title");
-                String author = resultSet.getString("author");
-                boolean available = resultSet.getBoolean("available");
-
-                System.out.println(
-                        isbn + " | " + title + " | " + author + " | "
-                                + (available ? "Available" : "Borrowed")
-                );
-            }
-
-        } catch (SQLException e) {
-            System.out.println("Error displaying books: " + e.getMessage());
-        }
+        attempt("displaying books", () -> printer.report(reports.bookList(inventory.listBooks())));
     }
 
-    // Member management
     @Override
     public void registerMember(Member member) {
-
-        String sql = "INSERT INTO members (member_id, name, email, member_type) VALUES (?, ?, ?, ?)";
-
-        try (Connection connection = DatabaseConnection.getConnection();
-             PreparedStatement statement = connection.prepareStatement(sql)) {
-
-            statement.setString(1, member.getMemberId());
-            statement.setString(2, member.getName());
-            statement.setString(3, member.getEmail());
-
-            String memberType = member instanceof StudentMember
-                    ? "STUDENT" : "GUEST";
-
-            statement.setString(4, memberType);
-
-            statement.executeUpdate();
-
-            System.out.println("Member registered: " + member.getName());
-
-        } catch (SQLException e) {
-            System.out.println("Error registering member: " + e.getMessage());
-        }
+        attempt("registering member", () -> {
+            members.save(member);
+            printer.memberRegistered(member);
+        });
     }
 
     @Override
     public void displayMembers() {
-
-        String sql = "SELECT * FROM members";
-
-        System.out.println("\n--- MEMBER LIST ---");
-
-        try (Connection connection = DatabaseConnection.getConnection();
-             PreparedStatement statement = connection.prepareStatement(sql);
-             ResultSet resultSet = statement.executeQuery()) {
-
-            while (resultSet.next()) {
-
-                String memberId = resultSet.getString("member_id");
-                String name = resultSet.getString("name");
-                String email = resultSet.getString("email");
-                String memberType = resultSet.getString("member_type");
-
-                System.out.println(
-                        memberId + " | " + name + " | "
-                                + email + " | " + memberType
-                );
-            }
-
-        } catch (SQLException e) {
-            System.out.println("Error displaying members: " + e.getMessage());
-        }
+        attempt("displaying members", () -> printer.report(reports.memberList(members.findAll())));
     }
 
-    // Borrowing
     @Override
     public void borrowBook(String memberId, String isbn) {
-
-        Member member = findMember(memberId);
-        PhysicalBook book = findBook(isbn);
-
-        if (member == null || book == null) {
-            System.out.println("Member or book not found.");
-            return;
-        }
-
-        if (!book.borrowItem(memberId)) {
-            System.out.println("Book is not available.");
-            return;
-        }
-
-        LocalDate borrowDate = LocalDate.now();
-        LocalDate dueDate = borrowDate.plusDays(14);
-
-        String updateBookSQL =
-                "UPDATE books SET available = false WHERE isbn = ?";
-
-        String insertLoanSQL =
-                "INSERT INTO loans (isbn, member_id, borrow_date, due_date) VALUES (?, ?, ?, ?)";
-
-        try (Connection connection = DatabaseConnection.getConnection()) {
-
-            connection.setAutoCommit(false);
-
-            try (
-                    PreparedStatement updateStatement =
-                            connection.prepareStatement(updateBookSQL);
-
-                    PreparedStatement loanStatement =
-                            connection.prepareStatement(insertLoanSQL)
-            ) {
-
-                updateStatement.setString(1, isbn);
-                updateStatement.executeUpdate();
-
-                loanStatement.setString(1, isbn);
-                loanStatement.setString(2, memberId);
-                loanStatement.setDate(3, java.sql.Date.valueOf(borrowDate));
-                loanStatement.setDate(4, java.sql.Date.valueOf(dueDate));
-
-                loanStatement.executeUpdate();
-
-                connection.commit();
-
-                notificationService.sendBorrowNotification(member, book);
-
-                System.out.println("Book borrowed successfully.");
-
-            } catch (SQLException e) {
-
-                connection.rollback();
-                System.out.println("Error borrowing book: " + e.getMessage());
-
-            }
-
-        } catch (SQLException e) {
-            System.out.println("Database error: " + e.getMessage());
-        }
+        attempt("borrowing book", () -> {
+            Loan loan = loanService.borrow(memberId, isbn);
+            notifications.sendBorrowNotification(loan.getMember(), loan.getBook());
+            printer.borrowed(loan);
+        });
     }
 
-    // Returning
     @Override
     public void returnBook(String memberId, String isbn) {
-
-        String findLoanSQL =
-                "SELECT loan_id FROM loans WHERE member_id = ? AND isbn = ? AND return_date IS NULL";
-
-        String updateLoanSQL =
-                "UPDATE loans SET return_date = ? WHERE loan_id = ?";
-
-        String updateBookSQL =
-                "UPDATE books SET available = true WHERE isbn = ?";
-
-        try (Connection connection = DatabaseConnection.getConnection()) {
-
-            connection.setAutoCommit(false);
-
-            try (
-                    PreparedStatement findStatement =
-                            connection.prepareStatement(findLoanSQL)
-            ) {
-
-                findStatement.setString(1, memberId);
-                findStatement.setString(2, isbn);
-
-                ResultSet resultSet = findStatement.executeQuery();
-
-                if (!resultSet.next()) {
-                    System.out.println("Active loan not found.");
-                    connection.rollback();
-                    return;
-                }
-
-                int loanId = resultSet.getInt("loan_id");
-
-                try (
-                        PreparedStatement loanStatement =
-                                connection.prepareStatement(updateLoanSQL);
-
-                        PreparedStatement bookStatement =
-                                connection.prepareStatement(updateBookSQL)
-                ) {
-
-                    loanStatement.setDate(
-                            1, java.sql.Date.valueOf(LocalDate.now())
-                    );
-                    loanStatement.setInt(2, loanId);
-                    loanStatement.executeUpdate();
-
-                    bookStatement.setString(1, isbn);
-                    bookStatement.executeUpdate();
-
-                    connection.commit();
-
-                    System.out.println("Book returned successfully.");
-                }
-
-            } catch (SQLException e) {
-                connection.rollback();
-                System.out.println("Error returning book: " + e.getMessage());
-            }
-
-        } catch (SQLException e) {
-            System.out.println("Database error: " + e.getMessage());
-        }
+        attempt("returning book", () -> printer.returned(loanService.returnBook(memberId, isbn)));
     }
 
-    // Fine calculation
     @Override
     public double calculateFine(String memberId, String isbn) {
-
-        String sql = """
-            SELECT due_date
-            FROM loans
-            WHERE member_id = ?
-            AND isbn = ?
-            AND return_date IS NULL
-            """;
-
-        try (Connection connection = DatabaseConnection.getConnection();
-             PreparedStatement statement = connection.prepareStatement(sql)) {
-
-            statement.setString(1, memberId);
-            statement.setString(2, isbn);
-
-            ResultSet resultSet = statement.executeQuery();
-
-            if (resultSet.next()) {
-
-                LocalDate dueDate = resultSet.getDate("due_date").toLocalDate();
-
-                long overdueDays = ChronoUnit.DAYS.between(
-                        dueDate, LocalDate.now()
-                );
-
-                if (overdueDays > 0) {
-                    return overdueDays * 50.0;
-                }
-            }
-
-        } catch (SQLException e) {
-            System.out.println("Error calculating fine: " + e.getMessage());
+        try {
+            return loanService.findActiveLoan(memberId, isbn)
+                    .map(loan -> fineCalculator.calculate(loan, LocalDate.now(clock)))
+                    .orElse(0.0);
+        } catch (DataAccessException e) {
+            printer.failed("calculating fine", e.getMessage());
+            return 0.0;
         }
-
-        return 0.0;
     }
 
-    // Notification
     @Override
     public void sendNotification(Member member, Book book) {
-        notificationService.sendBorrowNotification(member, book);
+        notifications.sendBorrowNotification(member, book);
     }
 
-    // Loan report
     @Override
     public void generateLoanReport() {
-
-        String sql = """
-            SELECT
-                b.title,
-                m.name,
-                l.borrow_date,
-                l.due_date,
-                l.return_date
-            FROM loans l
-            JOIN books b ON l.isbn = b.isbn
-            JOIN members m ON l.member_id = m.member_id
-            """;
-
-        System.out.println("\n--- LOAN REPORT ---");
-
-        try (Connection connection = DatabaseConnection.getConnection();
-             PreparedStatement statement = connection.prepareStatement(sql);
-             ResultSet resultSet = statement.executeQuery()) {
-
-            while (resultSet.next()) {
-
-                System.out.println(
-                        resultSet.getString("title")
-                                + " | " + resultSet.getString("name")
-                                + " | Borrowed: " + resultSet.getDate("borrow_date")
-                                + " | Due: " + resultSet.getDate("due_date")
-                                + " | Returned: " + resultSet.getDate("return_date")
-                );
-            }
-
-        } catch (SQLException e) {
-            System.out.println("Error generating loan report: " + e.getMessage());
-        }
+        attempt("generating loan report", () -> printer.report(reports.loanReport(loanService.listLoans())));
     }
 
-    // Helper methods
-    private Member findMember(String memberId) {
-
-        String sql = "SELECT * FROM members WHERE member_id = ?";
-
-        try (Connection connection = DatabaseConnection.getConnection();
-             PreparedStatement statement = connection.prepareStatement(sql)) {
-
-            statement.setString(1, memberId);
-
-            ResultSet resultSet = statement.executeQuery();
-
-            if (resultSet.next()) {
-
-                String id = resultSet.getString("member_id");
-                String name = resultSet.getString("name");
-                String email = resultSet.getString("email");
-                String memberType = resultSet.getString("member_type");
-
-                if (memberType.equals("STUDENT")) {
-                    return new StudentMember(id, name, email);
-                } else if (memberType.equals("GUEST")) {
-                    return new GuestMember(id, name, email);
-                }
-            }
-
-        } catch (SQLException e) {
-            System.out.println("Error finding member: " + e.getMessage());
+    private void attempt(String action, Runnable operation) {
+        try {
+            operation.run();
+        } catch (LoanRejectedException e) {
+            printer.rejected(e.getMessage());
+        } catch (DataAccessException e) {
+            printer.failed(action, e.getMessage());
         }
-
-        return null;
-    }
-
-    private PhysicalBook findBook(String isbn) {
-
-        String sql = "SELECT * FROM books WHERE isbn = ?";
-
-        try (Connection connection = DatabaseConnection.getConnection();
-             PreparedStatement statement = connection.prepareStatement(sql)) {
-
-            statement.setString(1, isbn);
-
-            ResultSet resultSet = statement.executeQuery();
-
-            if (resultSet.next()) {
-
-                PhysicalBook book = new PhysicalBook(
-                        resultSet.getString("isbn"),
-                        resultSet.getString("title"),
-                        resultSet.getString("author")
-                );
-
-                book.setAvailable(resultSet.getBoolean("available"));
-
-                return book;
-            }
-
-        } catch (SQLException e) {
-            System.out.println("Error finding book: " + e.getMessage());
-        }
-
-        return null;
     }
 }

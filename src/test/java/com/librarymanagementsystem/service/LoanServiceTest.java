@@ -1,17 +1,13 @@
-package com.librarymanagementsystem.solid.srp;
+package com.librarymanagementsystem.service;
 
 import com.librarymanagementsystem.model.Book;
 import com.librarymanagementsystem.model.GuestMember;
 import com.librarymanagementsystem.model.Loan;
 import com.librarymanagementsystem.model.Member;
 import com.librarymanagementsystem.model.StudentMember;
-import com.librarymanagementsystem.solid.srp.repository.BookRepository;
-import com.librarymanagementsystem.solid.srp.repository.LoanRepository;
-import com.librarymanagementsystem.solid.srp.repository.MemberRepository;
-import com.librarymanagementsystem.solid.srp.service.BookInventoryService;
-import com.librarymanagementsystem.solid.srp.service.LoanRejectedException;
-import com.librarymanagementsystem.solid.srp.service.LoanService;
-import com.librarymanagementsystem.solid.srp.service.MemberValidator;
+import com.librarymanagementsystem.repository.BookRepository;
+import com.librarymanagementsystem.repository.LoanRepository;
+import com.librarymanagementsystem.repository.MemberRepository;
 import org.junit.jupiter.api.Test;
 
 import java.time.Clock;
@@ -23,7 +19,10 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** Tests the loan rules with in-memory stand-ins, so no database is needed. */
 class LoanServiceTest {
@@ -53,13 +52,11 @@ class LoanServiceTest {
             new LoanRepository() {
                 @Override
                 public void saveCheckout(Loan loan) {
-                    loan.getBook().setAvailable(false);
                     loanTable.add(loan);
                 }
 
                 @Override
                 public void saveReturn(Loan loan) {
-                    loan.getBook().setAvailable(true);
                 }
 
                 @Override
@@ -74,20 +71,22 @@ class LoanServiceTest {
             Clock.fixed(Instant.parse("2026-12-01T10:00:00Z"), ZoneOffset.UTC));
 
     @Test
-    void borrowCreatesAFourteenDayLoan() {
+    void borrowCreatesAFourteenDayLoanAndUpdatesBookAvailability() {
         Loan loan = service.borrow("M001", "ISBN001");
 
         assertEquals(TODAY, loan.getBorrowDate());
         assertEquals(TODAY.plusDays(14), loan.getDueDate());
+        assertFalse(book.isAvailable());
         assertEquals(List.of(loan), loanTable);
     }
 
     @Test
-    void returnClosesTheLoan() {
+    void returnClosesTheLoanAndRestoresBookAvailability() {
         service.borrow("M001", "ISBN001");
         Loan loan = service.returnBook("M001", "ISBN001");
 
         assertEquals(TODAY, loan.getReturnDate());
+        assertTrue(book.isAvailable());
         assertTrue(service.findActiveLoan("M001", "ISBN001").isEmpty());
     }
 

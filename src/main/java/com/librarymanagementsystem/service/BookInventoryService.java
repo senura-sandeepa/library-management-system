@@ -1,7 +1,7 @@
-package com.librarymanagementsystem.solid.srp.service;
+package com.librarymanagementsystem.service;
 
 import com.librarymanagementsystem.model.Book;
-import com.librarymanagementsystem.solid.srp.repository.BookRepository;
+import com.librarymanagementsystem.repository.BookRepository;
 
 import java.util.List;
 import java.util.Optional;
