@@ -60,7 +60,21 @@ public class DatabaseConnection implements ConnectionProvider {
                     "Database credentials are not configured. Set DB_USERNAME/DB_PASSWORD or application.properties."
             );
         }
-        return DriverManager.getConnection(URL, USER, PASSWORD);
+        try {
+            return DriverManager.getConnection(URL, USER, PASSWORD);
+        } catch (SQLException e) {
+            if (URL.startsWith("jdbc:mysql:") && e.getMessage() != null
+                    && e.getMessage().contains("No suitable driver")) {
+                Properties info = new Properties();
+                info.setProperty("user", USER);
+                info.setProperty("password", PASSWORD);
+                Connection direct = new com.mysql.cj.jdbc.Driver().connect(URL, info);
+                if (direct != null) {
+                    return direct;
+                }
+            }
+            throw e;
+        }
     }
 
     @Override

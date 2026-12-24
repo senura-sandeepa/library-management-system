@@ -146,7 +146,8 @@ public class LibraryWebServer {
             }
         } catch (IllegalArgumentException e) {
             sendJson(exchange, 400, "{\"error\":" + jsonStr(e.getMessage()) + "}");
-        } catch (DataAccessException e) {
+        } catch (DataAccessException | RuntimeException e) {
+            e.printStackTrace();
             sendJson(exchange, 500, "{\"error\":" + jsonStr(e.getMessage()) + "}");
         }
     }
@@ -184,7 +185,8 @@ public class LibraryWebServer {
             }
         } catch (IllegalArgumentException e) {
             sendJson(exchange, 400, "{\"error\":" + jsonStr(e.getMessage()) + "}");
-        } catch (DataAccessException e) {
+        } catch (DataAccessException | RuntimeException e) {
+            e.printStackTrace();
             sendJson(exchange, 500, "{\"error\":" + jsonStr(e.getMessage()) + "}");
         }
     }
@@ -214,7 +216,8 @@ public class LibraryWebServer {
             }
             sb.append("]");
             sendJson(exchange, 200, sb.toString());
-        } catch (DataAccessException e) {
+        } catch (DataAccessException | RuntimeException e) {
+            e.printStackTrace();
             sendJson(exchange, 500, "{\"error\":" + jsonStr(e.getMessage()) + "}");
         }
     }
@@ -234,7 +237,8 @@ public class LibraryWebServer {
                     + jsonStr(loan.getDueDate().toString()) + "}");
         } catch (LoanRejectedException | IllegalArgumentException e) {
             sendJson(exchange, 400, "{\"error\":" + jsonStr(e.getMessage()) + "}");
-        } catch (DataAccessException e) {
+        } catch (DataAccessException | RuntimeException e) {
+            e.printStackTrace();
             sendJson(exchange, 500, "{\"error\":" + jsonStr(e.getMessage()) + "}");
         }
     }
@@ -253,7 +257,8 @@ public class LibraryWebServer {
             sendJson(exchange, 200, "{\"message\":\"Book returned successfully\",\"fine\":" + fine + "}");
         } catch (LoanRejectedException | IllegalArgumentException e) {
             sendJson(exchange, 400, "{\"error\":" + jsonStr(e.getMessage()) + "}");
-        } catch (DataAccessException e) {
+        } catch (DataAccessException | RuntimeException e) {
+            e.printStackTrace();
             sendJson(exchange, 500, "{\"error\":" + jsonStr(e.getMessage()) + "}");
         }
     }
