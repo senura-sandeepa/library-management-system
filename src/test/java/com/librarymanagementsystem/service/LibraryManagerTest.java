@@ -1,6 +1,8 @@
 package com.librarymanagementsystem.service;
 
+import com.librarymanagementsystem.ApplicationContainer;
 import com.librarymanagementsystem.database.DatabaseConnection;
+import com.librarymanagementsystem.interfaces.LibraryOperations;
 import com.librarymanagementsystem.model.Book;
 import com.librarymanagementsystem.model.GuestMember;
 import com.librarymanagementsystem.model.Member;
@@ -23,11 +25,11 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class LibraryManagerTest {
 
-    private LibraryManager library;
+    private LibraryOperations library;
 
     @BeforeEach
     void setUp() throws SQLException {
-        library = new LibraryManager(new EmailNotificationService());
+        library = new ApplicationContainer().createLibrary();
         try (Connection connection = DatabaseConnection.getConnection();
              Statement statement = connection.createStatement()) {
             statement.executeUpdate("""
@@ -147,8 +149,7 @@ class LibraryManagerTest {
         customRegistry.register("STUDENT", new LoanRules(
                 new FixedDurationLoanPolicy(21), customFine));
 
-        LibraryManager customLibrary = new LibraryManager(
-                new EmailNotificationService(), customRegistry);
+        LibraryOperations customLibrary = new ApplicationContainer().createLibrary(customRegistry);
         customLibrary.addBook(new Book("OCP001", "Design Patterns", "GoF"));
         customLibrary.registerMember(
                 new StudentMember("OCPM01", "Test Student", "ocp@example.com"));

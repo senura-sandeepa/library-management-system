@@ -1,7 +1,7 @@
 package com.librarymanagementsystem.service;
 
 import com.librarymanagementsystem.model.Book;
-import com.librarymanagementsystem.repository.BookRepository;
+import com.librarymanagementsystem.repository.BookStore;
 
 import java.util.List;
 import java.util.Optional;
@@ -9,9 +9,9 @@ import java.util.Optional;
 /** Reason to change: how the library manages its stock of books. */
 public class BookInventoryService {
 
-    private final BookRepository books;
+    private final BookStore books;
 
-    public BookInventoryService(BookRepository books) {
+    public BookInventoryService(BookStore books) {
         this.books = books;
     }
 

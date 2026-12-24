@@ -1,6 +1,6 @@
 package com.librarymanagementsystem.repository;
 
-import com.librarymanagementsystem.database.DatabaseConnection;
+import com.librarymanagementsystem.database.ConnectionProvider;
 import com.librarymanagementsystem.model.GuestMember;
 import com.librarymanagementsystem.model.Member;
 import com.librarymanagementsystem.model.StudentMember;
@@ -14,13 +14,20 @@ import java.util.List;
 import java.util.Optional;
 
 /** Reason to change: how members are stored, including the member_type column. */
-public class MemberRepository {
+public class MemberRepository implements MemberStore {
 
+    private final ConnectionProvider connections;
+
+    public MemberRepository(ConnectionProvider connections) {
+        this.connections = connections;
+    }
+
+    @Override
     public void save(Member member) {
         String sql = "INSERT INTO members (member_id, name, email, member_type) VALUES (?, ?, ?, ?)";
         String memberType = requireMemberType(member);
 
-        try (Connection connection = DatabaseConnection.getConnection();
+        try (Connection connection = connections.openConnection();
              PreparedStatement statement = connection.prepareStatement(sql)) {
 
             statement.setString(1, member.getMemberId());
@@ -34,10 +41,11 @@ public class MemberRepository {
         }
     }
 
+    @Override
     public Optional<Member> findById(String memberId) {
         String sql = "SELECT * FROM members WHERE member_id = ?";
 
-        try (Connection connection = DatabaseConnection.getConnection();
+        try (Connection connection = connections.openConnection();
              PreparedStatement statement = connection.prepareStatement(sql)) {
 
             statement.setString(1, memberId);
@@ -51,11 +59,12 @@ public class MemberRepository {
         }
     }
 
+    @Override
     public List<Member> findAll() {
         String sql = "SELECT * FROM members";
         List<Member> members = new ArrayList<>();
 
-        try (Connection connection = DatabaseConnection.getConnection();
+        try (Connection connection = connections.openConnection();
              PreparedStatement statement = connection.prepareStatement(sql);
              ResultSet resultSet = statement.executeQuery()) {
 

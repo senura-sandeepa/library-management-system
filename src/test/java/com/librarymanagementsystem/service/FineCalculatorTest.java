@@ -3,6 +3,7 @@ package com.librarymanagementsystem.service;
 import com.librarymanagementsystem.model.Book;
 import com.librarymanagementsystem.model.Loan;
 import com.librarymanagementsystem.model.StudentMember;
+import com.librarymanagementsystem.strategy.LoanRulesRegistry;
 import org.junit.jupiter.api.Test;
 
 import java.time.LocalDate;
@@ -13,7 +14,7 @@ class FineCalculatorTest {
 
     private static final LocalDate DUE = LocalDate.of(2026, 12, 15);
 
-    private final FineCalculator calculator = new FineCalculator();
+    private final FineCalculator calculator = new FineCalculator(LoanRulesRegistry.defaults());
     private final Loan loan = new Loan(
             new Book("ISBN001", "Clean Code", "Robert C. Martin"),
             new StudentMember("M001", "Senura", "senura@example.com"),

@@ -7,7 +7,7 @@ import java.sql.DriverManager;
 import java.sql.SQLException;
 import java.util.Properties;
 
-public class DatabaseConnection {
+public class DatabaseConnection implements ConnectionProvider {
 
     private static final Properties PROPERTIES = loadProperties();
 
@@ -53,5 +53,10 @@ public class DatabaseConnection {
             );
         }
         return DriverManager.getConnection(URL, USER, PASSWORD);
+    }
+
+    @Override
+    public Connection openConnection() throws SQLException {
+        return getConnection();
     }
 }

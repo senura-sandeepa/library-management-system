@@ -1,0 +1,36 @@
+@startuml dip-before
+title Library Management System — Before DIP refactoring
+
+class Main
+class LibraryManager
+class BookInventoryService
+class LoanService
+class FineCalculator
+class EmailNotificationService
+class ReportGenerator
+class ReceiptPrinter
+class BookRepository
+class MemberRepository
+class LoanRepository
+class DatabaseConnection
+class LoanRulesRegistry
+
+Main --> LibraryManager : constructs
+Main --> EmailNotificationService : constructs
+LibraryManager --> BookInventoryService
+LibraryManager --> MemberRepository
+LibraryManager --> LoanService
+LibraryManager --> FineCalculator
+LibraryManager --> EmailNotificationService
+LibraryManager --> ReportGenerator
+LibraryManager --> ReceiptPrinter
+BookInventoryService --> BookRepository
+LoanService --> MemberRepository
+LoanService --> LoanRepository
+LoanService --> BookInventoryService
+LoanService --> LoanRulesRegistry
+FineCalculator --> LoanRulesRegistry
+BookRepository --> DatabaseConnection : static call
+MemberRepository --> DatabaseConnection : static call
+LoanRepository --> DatabaseConnection : static call
+@enduml

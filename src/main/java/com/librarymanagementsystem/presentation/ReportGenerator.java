@@ -9,20 +9,23 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 /** Reason to change: the layout of the lists and reports. Returns text and prints nothing. */
-public class ReportGenerator {
+public class ReportGenerator implements ReportFormatter {
 
+    @Override
     public String bookList(List<Book> books) {
         return report("BOOK LIST", books, book ->
                 book.getIsbn() + " | " + book.getTitle() + " | " + book.getAuthor() + " | "
                         + (book.isAvailable() ? "Available" : "Borrowed"));
     }
 
+    @Override
     public String memberList(List<Member> members) {
         return report("MEMBER LIST", members, member ->
                 member.getMemberId() + " | " + member.getName() + " | " + member.getEmail() + " | "
                         + requireMemberType(member));
     }
 
+    @Override
     public String loanReport(List<Loan> loans) {
         return report("LOAN REPORT", loans, loan ->
                 loan.getBook().getTitle() + " | " + loan.getMember().getName()

@@ -1,6 +1,6 @@
 package com.librarymanagementsystem.repository;
 
-import com.librarymanagementsystem.database.DatabaseConnection;
+import com.librarymanagementsystem.database.ConnectionProvider;
 import com.librarymanagementsystem.model.Loan;
 
 import java.sql.Connection;
@@ -18,7 +18,13 @@ import java.util.Optional;
  * A checkout or return touches the loans table and the book's available flag. Both
  * updates stay in one transaction here, so a failure can never save only half of it.
  */
-public class LoanRepository {
+public class LoanRepository implements LoanStore {
+
+    private final ConnectionProvider connections;
+
+    public LoanRepository(ConnectionProvider connections) {
+        this.connections = connections;
+    }
 
     private static final String SELECT_LOANS = """
             SELECT l.borrow_date, l.due_date, l.return_date,
@@ -29,6 +35,7 @@ public class LoanRepository {
             JOIN members m ON l.member_id = m.member_id
             """;
 
+    @Override
     public void saveCheckout(Loan loan) {
         inTransaction(connection -> {
             try (PreparedStatement book = connection.prepareStatement(
@@ -48,6 +55,7 @@ public class LoanRepository {
         });
     }
 
+    @Override
     public void saveReturn(Loan loan) {
         inTransaction(connection -> {
             try (PreparedStatement update = connection.prepareStatement(
@@ -67,11 +75,12 @@ public class LoanRepository {
         });
     }
 
+    @Override
     public Optional<Loan> findActive(String memberId, String isbn) {
         String sql = SELECT_LOANS
                 + "WHERE l.member_id = ? AND l.isbn = ? AND l.return_date IS NULL";
 
-        try (Connection connection = DatabaseConnection.getConnection();
+        try (Connection connection = connections.openConnection();
              PreparedStatement statement = connection.prepareStatement(sql)) {
 
             statement.setString(1, memberId);
@@ -86,10 +95,11 @@ public class LoanRepository {
         }
     }
 
+    @Override
     public List<Loan> findAll() {
         List<Loan> loans = new ArrayList<>();
 
-        try (Connection connection = DatabaseConnection.getConnection();
+        try (Connection connection = connections.openConnection();
              PreparedStatement statement = connection.prepareStatement(SELECT_LOANS);
              ResultSet resultSet = statement.executeQuery()) {
 
@@ -121,8 +131,8 @@ public class LoanRepository {
         void run(Connection connection) throws SQLException;
     }
 
-    private static void inTransaction(SqlWork work) {
-        try (Connection connection = DatabaseConnection.getConnection()) {
+    private void inTransaction(SqlWork work) {
+        try (Connection connection = connections.openConnection()) {
             connection.setAutoCommit(false);
             try {
                 work.run(connection);

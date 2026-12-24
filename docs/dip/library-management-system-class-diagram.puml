@@ -1,0 +1,420 @@
+@startuml library-management-system
+title Library Management System — Complete Production Class Diagram
+left to right direction
+skinparam packageStyle rectangle
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam class {
+  BackgroundColor #F8FAFC
+  BorderColor #475569
+  ArrowColor #475569
+}
+skinparam interface {
+  BackgroundColor #FFF7D6
+  BorderColor #A16207
+}
+
+package "Application" {
+  class Main {
+    +main(args : String[]) : void
+  }
+
+  class ApplicationContainer {
+    +createLibrary() : LibraryOperations
+    +createLibrary(loanRules : LoanRulesProvider) : LibraryOperations
+  }
+}
+
+package "Public library interfaces" as PublicAPI {
+  interface LibraryOperations
+  interface BookManagement {
+    +addBook(book : Book) : void
+    +removeBook(isbn : String) : void
+    +displayBooks() : void
+  }
+  interface MemberManagement {
+    +registerMember(member : Member) : void
+    +displayMembers() : void
+  }
+  interface Circulation {
+    +borrowBook(memberId : String, isbn : String) : void
+    +returnBook(memberId : String, isbn : String) : void
+  }
+  interface FineCalculation {
+    +calculateFine(memberId : String, isbn : String) : double
+  }
+  interface Notification {
+    +sendNotification(member : Member, book : Book) : void
+  }
+  interface LoanReporting {
+    +generateLoanReport() : void
+  }
+}
+
+package "Business services" as Services {
+  class LibraryManager {
+    -inventory : BookInventoryService
+    -members : MemberStore
+    -loanService : LoanService
+    -fineCalculator : FineCalculator
+    -notifications : NotificationService
+    -reports : ReportFormatter
+    -printer : ReceiptOutput
+    -clock : Clock
+    +LibraryManager(...injected dependencies...)
+    +addBook(book : Book) : void
+    +removeBook(isbn : String) : void
+    +displayBooks() : void
+    +registerMember(member : Member) : void
+    +displayMembers() : void
+    +borrowBook(memberId : String, isbn : String) : void
+    +returnBook(memberId : String, isbn : String) : void
+    +calculateFine(memberId : String, isbn : String) : double
+    +sendNotification(member : Member, book : Book) : void
+    +generateLoanReport() : void
+  }
+
+  class BookInventoryService {
+    -books : BookStore
+    +addBook(book : Book) : void
+    +removeBook(isbn : String) : boolean
+    +findBook(isbn : String) : Optional~Book~
+    +listBooks() : List~Book~
+    +requireAvailable(book : Book) : void
+  }
+
+  class LoanService {
+    -members : MemberStore
+    -inventory : BookInventoryService
+    -memberValidator : MemberValidator
+    -loans : LoanStore
+    -clock : Clock
+    -loanRules : LoanRulesProvider
+    +borrow(memberId : String, isbn : String) : Loan
+    +returnBook(memberId : String, isbn : String) : Loan
+    +findActiveLoan(memberId : String, isbn : String) : Optional~Loan~
+    +listLoans() : List~Loan~
+  }
+
+  class FineCalculator {
+    -loanRules : LoanRulesProvider
+    +calculate(loan : Loan, onDate : LocalDate) : double
+  }
+
+  class MemberValidator {
+    +canBorrow(member : Member) : boolean
+    +requireCanBorrow(member : Member) : void
+  }
+
+  class LoanRejectedException
+  interface NotificationService {
+    +sendBorrowNotification(member : Member, book : Book) : void
+    +sendReturnNotification(member : Member, book : Book) : void
+  }
+  class EmailNotificationService {
+    +sendBorrowNotification(member : Member, book : Book) : void
+    +sendReturnNotification(member : Member, book : Book) : void
+  }
+  class BookCatalog {
+    -items : List~CatalogItem~
+    +searchByTitle(title : String) : List~CatalogItem~
+    +searchByAuthor(author : String) : List~CatalogItem~
+    +searchByCategory(category : String) : List~CatalogItem~
+  }
+}
+
+package "Repositories" as Repositories {
+  interface BookStore {
+    +save(book : Book) : void
+    +deleteByIsbn(isbn : String) : boolean
+    +findByIsbn(isbn : String) : Optional~Book~
+    +findAll() : List~Book~
+  }
+  interface MemberStore {
+    +save(member : Member) : void
+    +findById(memberId : String) : Optional~Member~
+    +findAll() : List~Member~
+  }
+  interface LoanStore {
+    +saveCheckout(loan : Loan) : void
+    +saveReturn(loan : Loan) : void
+    +findActive(memberId : String, isbn : String) : Optional~Loan~
+    +findAll() : List~Loan~
+  }
+
+  class BookRepository {
+    -connections : ConnectionProvider
+    +BookRepository(connections : ConnectionProvider)
+  }
+  class MemberRepository {
+    -connections : ConnectionProvider
+    +MemberRepository(connections : ConnectionProvider)
+  }
+  class LoanRepository {
+    -connections : ConnectionProvider
+    +LoanRepository(connections : ConnectionProvider)
+    -inTransaction(work : SqlWork) : void
+  }
+  class DataAccessException
+}
+
+package "Database" as Database {
+  interface ConnectionProvider {
+    +openConnection() : Connection
+  }
+  class DatabaseConnection {
+    +getConnection() : Connection
+    +openConnection() : Connection
+  }
+}
+
+package "Presentation" as Presentation {
+  interface ReportFormatter {
+    +bookList(books : List~Book~) : String
+    +memberList(members : List~Member~) : String
+    +loanReport(loans : List~Loan~) : String
+  }
+  class ReportGenerator
+
+  interface ReceiptOutput {
+    +bookAdded(book : Book) : void
+    +bookRemoved(removed : boolean) : void
+    +memberRegistered(member : Member) : void
+    +borrowed(loan : Loan) : void
+    +returned(loan : Loan) : void
+    +rejected(reason : String) : void
+    +failed(action : String, reason : String) : void
+    +report(text : String) : void
+  }
+  class ReceiptPrinter {
+    -out : PrintStream
+  }
+}
+
+package "Loan and fine strategies" as Strategies {
+  interface LoanRulesProvider {
+    +rulesFor(memberType : String) : LoanRules
+  }
+  class LoanRulesRegistry {
+    -rules : Map~String, LoanRules~
+    +register(memberType : String, rules : LoanRules) : void
+    +rulesFor(memberType : String) : LoanRules
+    +defaults() : LoanRulesRegistry
+  }
+  class LoanRules <<record>> {
+    +loanPolicy : LoanPolicy
+    +fineStrategy : FineCalculationStrategy
+  }
+  interface LoanPolicy {
+    +loanDays() : int
+  }
+  class FixedDurationLoanPolicy {
+    -days : int
+    +loanDays() : int
+  }
+  class WeekendLoanPolicy {
+    -standardDays : int
+    +loanDays() : int
+  }
+  interface FineCalculationStrategy {
+    +calculateFine(overdueDays : long) : double
+  }
+  class StandardFineStrategy {
+    +calculateFine(overdueDays : long) : double
+  }
+  class StudentDiscountFineStrategy {
+    +calculateFine(overdueDays : long) : double
+  }
+  class FacultyExemptFineStrategy {
+    +calculateFine(overdueDays : long) : double
+  }
+  class LateReturnPenaltyStrategy {
+    -base : FineCalculationStrategy
+    +calculateFine(overdueDays : long) : double
+  }
+}
+
+package "Domain model" as Model {
+  interface CatalogItem {
+    +getTitle() : String
+    +getAuthor() : String
+    +getCategory() : String
+  }
+  abstract class Member {
+    #memberId : String
+    #name : String
+    #email : String
+    +getMemberId() : String
+    +getName() : String
+    +getEmail() : String
+    +getMemberType() : String
+    +canBorrow() : boolean
+  }
+  abstract class BorrowingMember {
+    +canBorrow() : boolean
+    +borrowBook(book : Book) : boolean
+  }
+  class StudentMember {
+    +getMemberType() : String
+  }
+  class GuestMember {
+    +getMemberType() : String
+  }
+  class Book {
+    -isbn : String
+    -title : String
+    -author : String
+    -available : boolean
+    +getIsbn() : String
+    +isAvailable() : boolean
+    +setAvailable(available : boolean) : void
+  }
+  class PhysicalBook {
+    -category : String
+    -borrowerId : String
+    -reservedById : String
+    +borrowItem(memberId : String) : boolean
+    +returnItem() : boolean
+    +renewLoan() : boolean
+    +reserve(memberId : String) : boolean
+    +cancelReservation() : boolean
+    +barcodeLabel() : String
+  }
+  class ReferenceBook {
+    -isbn : String
+    -category : String
+    +barcodeLabel() : String
+  }
+  class DigitalMedia {
+    -category : String
+    -url : String
+    +download() : String
+    +stream() : String
+  }
+  class Loan {
+    -book : Book
+    -member : Member
+    -borrowDate : LocalDate
+    -dueDate : LocalDate
+    -returnDate : LocalDate
+    +getBook() : Book
+    +getMember() : Member
+    +getBorrowDate() : LocalDate
+    +getDueDate() : LocalDate
+    +getReturnDate() : LocalDate
+    +setReturnDate(date : LocalDate) : void
+  }
+}
+
+package "Item capability interfaces" as Capabilities {
+  interface IBorrowable {
+    +borrowItem(memberId : String) : boolean
+    +returnItem() : boolean
+    +renewLoan() : boolean
+  }
+  interface IReservable {
+    +reserve(memberId : String) : boolean
+    +cancelReservation() : boolean
+  }
+  interface IBarcodePrintable {
+    +barcodeLabel() : String
+  }
+  interface IDigitalAccess {
+    +download() : String
+    +stream() : String
+  }
+  interface ISearchable {
+    +searchByTitle(title : String) : List~CatalogItem~
+    +searchByAuthor(author : String) : List~CatalogItem~
+    +searchByCategory(category : String) : List~CatalogItem~
+  }
+}
+
+' Application wiring
+Main --> ApplicationContainer : starts
+ApplicationContainer ..> LibraryManager : creates
+ApplicationContainer ..> BookRepository : creates
+ApplicationContainer ..> MemberRepository : creates
+ApplicationContainer ..> LoanRepository : creates
+ApplicationContainer ..> DatabaseConnection : creates
+ApplicationContainer ..> EmailNotificationService : creates
+ApplicationContainer ..> ReportGenerator : creates
+ApplicationContainer ..> ReceiptPrinter : creates
+ApplicationContainer ..> LoanRulesRegistry : creates
+
+' Public API and service dependencies
+LibraryManager ..|> LibraryOperations
+LibraryOperations --|> BookManagement
+LibraryOperations --|> MemberManagement
+LibraryOperations --|> Circulation
+LibraryOperations --|> FineCalculation
+LibraryOperations --|> Notification
+LibraryOperations --|> LoanReporting
+LibraryManager --> BookInventoryService
+LibraryManager --> MemberStore
+LibraryManager --> LoanService
+LibraryManager --> FineCalculator
+LibraryManager --> NotificationService
+LibraryManager --> ReportFormatter
+LibraryManager --> ReceiptOutput
+BookInventoryService --> BookStore
+LoanService --> MemberStore
+LoanService --> BookInventoryService
+LoanService --> MemberValidator
+LoanService --> LoanStore
+LoanService --> LoanRulesProvider
+FineCalculator --> LoanRulesProvider
+BookCatalog ..|> ISearchable
+
+' Repository implementations and database boundary
+BookRepository ..|> BookStore
+MemberRepository ..|> MemberStore
+LoanRepository ..|> LoanStore
+BookRepository --> ConnectionProvider
+MemberRepository --> ConnectionProvider
+LoanRepository --> ConnectionProvider
+DatabaseConnection ..|> ConnectionProvider
+
+' Presentation and notification implementations
+EmailNotificationService ..|> NotificationService
+ReportGenerator ..|> ReportFormatter
+ReceiptPrinter ..|> ReceiptOutput
+
+' Strategy implementations and composition
+LoanRulesRegistry ..|> LoanRulesProvider
+LoanRulesRegistry o-- "*" LoanRules
+LoanRules *-- LoanPolicy
+LoanRules *-- FineCalculationStrategy
+FixedDurationLoanPolicy ..|> LoanPolicy
+WeekendLoanPolicy ..|> LoanPolicy
+StandardFineStrategy ..|> FineCalculationStrategy
+StudentDiscountFineStrategy ..|> FineCalculationStrategy
+FacultyExemptFineStrategy ..|> FineCalculationStrategy
+LateReturnPenaltyStrategy ..|> FineCalculationStrategy
+LateReturnPenaltyStrategy --> FineCalculationStrategy : decorates
+
+' Model inheritance and capability implementation
+Book ..|> CatalogItem
+PhysicalBook --|> Book
+Member <|-- BorrowingMember
+BorrowingMember <|-- StudentMember
+Member <|-- GuestMember
+PhysicalBook ..|> IBorrowable
+PhysicalBook ..|> IReservable
+PhysicalBook ..|> IBarcodePrintable
+ReferenceBook ..|> CatalogItem
+ReferenceBook ..|> IBarcodePrintable
+DigitalMedia ..|> CatalogItem
+DigitalMedia ..|> IDigitalAccess
+Loan --> Book
+Loan --> Member
+
+note bottom of ApplicationContainer
+  Production wiring is centralized here.
+  Services depend on contracts at persistence,
+  notification, strategy, and presentation boundaries.
+end note
+
+@enduml

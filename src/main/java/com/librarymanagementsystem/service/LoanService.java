@@ -3,9 +3,9 @@ package com.librarymanagementsystem.service;
 import com.librarymanagementsystem.model.Book;
 import com.librarymanagementsystem.model.Loan;
 import com.librarymanagementsystem.model.Member;
-import com.librarymanagementsystem.repository.LoanRepository;
-import com.librarymanagementsystem.repository.MemberRepository;
-import com.librarymanagementsystem.strategy.LoanRulesRegistry;
+import com.librarymanagementsystem.repository.LoanStore;
+import com.librarymanagementsystem.repository.MemberStore;
+import com.librarymanagementsystem.strategy.LoanRulesProvider;
 
 import java.time.Clock;
 import java.time.LocalDate;
@@ -16,21 +16,16 @@ import java.util.Optional;
 /** Reason to change: how a loan moves from borrowed to returned. */
 public class LoanService {
 
-    private final MemberRepository members;
+    private final MemberStore members;
     private final BookInventoryService inventory;
     private final MemberValidator memberValidator;
-    private final LoanRepository loans;
+    private final LoanStore loans;
     private final Clock clock;
-    private final LoanRulesRegistry loanRulesRegistry;
+    private final LoanRulesProvider loanRulesRegistry;
 
-    public LoanService(MemberRepository members, BookInventoryService inventory,
-                       MemberValidator memberValidator, LoanRepository loans, Clock clock) {
-        this(members, inventory, memberValidator, loans, clock, LoanRulesRegistry.defaults());
-    }
-
-    public LoanService(MemberRepository members, BookInventoryService inventory,
-                       MemberValidator memberValidator, LoanRepository loans,
-                       Clock clock, LoanRulesRegistry loanRulesRegistry) {
+    public LoanService(MemberStore members, BookInventoryService inventory,
+                       MemberValidator memberValidator, LoanStore loans,
+                       Clock clock, LoanRulesProvider loanRulesRegistry) {
         this.members = members;
         this.inventory = inventory;
         this.memberValidator = memberValidator;
