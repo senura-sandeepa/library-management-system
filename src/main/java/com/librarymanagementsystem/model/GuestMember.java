@@ -7,9 +7,7 @@ public class GuestMember extends Member {
     }
 
     @Override
-    public void borrowBook(Book book) {
-        throw new UnsupportedOperationException(
-                "Guest members are not allowed to borrow books."
-        );
+    public String getMemberType() {
+        return "GUEST";
     }
 }
