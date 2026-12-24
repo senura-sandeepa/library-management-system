@@ -1,10 +1,10 @@
-package com.librarymanagementsystem.solid.srp.service;
+package com.librarymanagementsystem.service;
 
 import com.librarymanagementsystem.model.Book;
 import com.librarymanagementsystem.model.Loan;
 import com.librarymanagementsystem.model.Member;
-import com.librarymanagementsystem.solid.srp.repository.LoanRepository;
-import com.librarymanagementsystem.solid.srp.repository.MemberRepository;
+import com.librarymanagementsystem.repository.LoanRepository;
+import com.librarymanagementsystem.repository.MemberRepository;
 
 import java.time.Clock;
 import java.time.LocalDate;
@@ -45,6 +45,7 @@ public class LoanService {
         LocalDate today = LocalDate.now(clock);
         Loan loan = new Loan(book.get(), member.get(), today, today.plusDays(LOAN_DAYS));
         loans.saveCheckout(loan);
+        loan.getBook().setAvailable(false);
         return loan;
     }
 
@@ -54,6 +55,7 @@ public class LoanService {
 
         loan.setReturnDate(LocalDate.now(clock));
         loans.saveReturn(loan);
+        loan.getBook().setAvailable(true);
         return loan;
     }
 

@@ -1,10 +1,9 @@
-package com.librarymanagementsystem.solid.srp;
+package com.librarymanagementsystem.presentation;
 
 import com.librarymanagementsystem.model.Book;
 import com.librarymanagementsystem.model.Loan;
+import com.librarymanagementsystem.model.Member;
 import com.librarymanagementsystem.model.StudentMember;
-import com.librarymanagementsystem.solid.srp.presentation.ReceiptPrinter;
-import com.librarymanagementsystem.solid.srp.presentation.ReportGenerator;
 import org.junit.jupiter.api.Test;
 
 import java.io.ByteArrayOutputStream;
@@ -13,6 +12,7 @@ import java.time.LocalDate;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 class PresentationTest {
 
@@ -32,6 +32,17 @@ class PresentationTest {
         assertEquals("\n--- LOAN REPORT ---\nClean Code | Senura | Borrowed: 2026-12-01"
                         + " | Due: 2026-12-15 | Returned: null",
                 new ReportGenerator().loanReport(List.of(loan)));
+    }
+
+    @Test
+    void memberListRejectsUnsupportedMemberType() {
+        Member custom = new Member("M099", "Alex", "alex@example.com") {
+            @Override
+            public void borrowBook(Book book) {
+            }
+        };
+        assertThrows(IllegalArgumentException.class,
+                () -> new ReportGenerator().memberList(List.of(custom)));
     }
 
     @Test

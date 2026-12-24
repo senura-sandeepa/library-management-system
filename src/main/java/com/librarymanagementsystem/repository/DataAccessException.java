@@ -1,4 +1,4 @@
-package com.librarymanagementsystem.solid.srp.repository;
+package com.librarymanagementsystem.repository;
 
 /** Raised by the repositories so that callers never have to handle SQLException. */
 public class DataAccessException extends RuntimeException {

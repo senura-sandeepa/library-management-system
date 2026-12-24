@@ -1,4 +1,4 @@
-package com.librarymanagementsystem.solid.srp.repository;
+package com.librarymanagementsystem.repository;
 
 import com.librarymanagementsystem.database.DatabaseConnection;
 import com.librarymanagementsystem.model.GuestMember;
@@ -18,6 +18,7 @@ public class MemberRepository {
 
     public void save(Member member) {
         String sql = "INSERT INTO members (member_id, name, email, member_type) VALUES (?, ?, ?, ?)";
+        String memberType = resolveMemberType(member);
 
         try (Connection connection = DatabaseConnection.getConnection();
              PreparedStatement statement = connection.prepareStatement(sql)) {
@@ -25,7 +26,7 @@ public class MemberRepository {
             statement.setString(1, member.getMemberId());
             statement.setString(2, member.getName());
             statement.setString(3, member.getEmail());
-            statement.setString(4, member instanceof StudentMember ? "STUDENT" : "GUEST");
+            statement.setString(4, memberType);
             statement.executeUpdate();
 
         } catch (SQLException e) {
@@ -68,13 +69,29 @@ public class MemberRepository {
         }
     }
 
+    private static String resolveMemberType(Member member) {
+        if (member instanceof StudentMember) {
+            return "STUDENT";
+        }
+        if (member instanceof GuestMember) {
+            return "GUEST";
+        }
+        throw new IllegalArgumentException(
+                "Unsupported member type: " + (member == null ? "null" : member.getClass().getSimpleName()));
+    }
+
     static Member mapRow(ResultSet resultSet) throws SQLException {
         String id = resultSet.getString("member_id");
         String name = resultSet.getString("name");
         String email = resultSet.getString("email");
+        String memberType = resultSet.getString("member_type");
 
-        return "STUDENT".equals(resultSet.getString("member_type"))
-                ? new StudentMember(id, name, email)
-                : new GuestMember(id, name, email);
+        if ("STUDENT".equals(memberType)) {
+            return new StudentMember(id, name, email);
+        }
+        if ("GUEST".equals(memberType)) {
+            return new GuestMember(id, name, email);
+        }
+        throw new IllegalArgumentException("Unsupported member_type in database: " + memberType);
     }
 }

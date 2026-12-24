@@ -1,6 +1,7 @@
-package com.librarymanagementsystem.solid.srp.presentation;
+package com.librarymanagementsystem.presentation;
 
 import com.librarymanagementsystem.model.Book;
+import com.librarymanagementsystem.model.GuestMember;
 import com.librarymanagementsystem.model.Loan;
 import com.librarymanagementsystem.model.Member;
 import com.librarymanagementsystem.model.StudentMember;
@@ -21,7 +22,7 @@ public class ReportGenerator {
     public String memberList(List<Member> members) {
         return report("MEMBER LIST", members, member ->
                 member.getMemberId() + " | " + member.getName() + " | " + member.getEmail() + " | "
-                        + (member instanceof StudentMember ? "STUDENT" : "GUEST"));
+                        + resolveMemberType(member));
     }
 
     public String loanReport(List<Loan> loans) {
@@ -30,6 +31,17 @@ public class ReportGenerator {
                         + " | Borrowed: " + loan.getBorrowDate()
                         + " | Due: " + loan.getDueDate()
                         + " | Returned: " + loan.getReturnDate());
+    }
+
+    private static String resolveMemberType(Member member) {
+        if (member instanceof StudentMember) {
+            return "STUDENT";
+        }
+        if (member instanceof GuestMember) {
+            return "GUEST";
+        }
+        throw new IllegalArgumentException(
+                "Unsupported member type: " + (member == null ? "null" : member.getClass().getSimpleName()));
     }
 
     private <T> String report(String heading, List<T> rows, Function<T, String> toLine) {

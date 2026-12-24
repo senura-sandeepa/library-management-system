@@ -1,4 +1,4 @@
-package com.librarymanagementsystem.solid.srp.presentation;
+package com.librarymanagementsystem.presentation;
 
 import com.librarymanagementsystem.model.Book;
 import com.librarymanagementsystem.model.Loan;

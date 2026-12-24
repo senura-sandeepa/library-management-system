@@ -1,6 +1,6 @@
 # SRP refactoring (Member 1, LMS-EP2-01)
 
-The SRP version is in `src/main/java/com/librarymanagementsystem/solid/srp`. The original `LibraryManager` is unchanged.
+The original `LibraryManager` has been refactored in-place under `com.librarymanagementsystem.*`, splitting persistence (`repository`), business rules (`service`), and output/formatting (`presentation`). The pre-SOLID baseline remains preserved on the `main` branch.
 
 ## Run the demo
 
@@ -10,15 +10,15 @@ The SRP version is in `src/main/java/com/librarymanagementsystem/solid/srp`. The
 4. Run:
 
 ```
-mvn compile exec:java "-Dexec.mainClass=com.librarymanagementsystem.solid.srp.SrpMain"
+mvn compile exec:java "-Dexec.mainClass=com.librarymanagementsystem.Main"
 ```
 
-## Run the SRP tests
+## Run the SRP unit tests
 
 These need no database:
 
 ```
-mvn test "-Dtest=MemberValidatorTest,FineCalculatorTest,LoanServiceTest,PresentationTest"
+mvn test "-Dtest=MemberValidatorTest,FineCalculatorTest,LoanServiceTest,PresentationTest,LibraryManagerUnitTest"
 ```
 
 `mvn test` on its own also runs `LibraryManagerTest`, which deletes all rows from the database it connects to. Point it at a test database.
