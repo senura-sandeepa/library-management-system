@@ -10,6 +10,7 @@ import com.librarymanagementsystem.repository.BookRepository;
 import com.librarymanagementsystem.repository.DataAccessException;
 import com.librarymanagementsystem.repository.LoanRepository;
 import com.librarymanagementsystem.repository.MemberRepository;
+import com.librarymanagementsystem.strategy.LoanRulesRegistry;
 
 import java.time.Clock;
 import java.time.LocalDate;
@@ -34,27 +35,34 @@ public class LibraryManager implements LibraryOperations {
 
     /** Default MySQL-backed wiring; Member 5 (DIP) moves this wiring to AppContainer. */
     public LibraryManager(EmailNotificationService notificationService) {
+        this(notificationService, LoanRulesRegistry.defaults());
+    }
+
+    /** Constructor injection keeps loan and fine policies replaceable without changing this coordinator. */
+    public LibraryManager(EmailNotificationService notificationService, LoanRulesRegistry loanRulesRegistry) {
         this(
                 Clock.systemDefaultZone(),
                 new MemberRepository(),
                 new BookInventoryService(new BookRepository()),
                 new LoanRepository(),
                 new MemberValidator(),
-                new FineCalculator(),
+                new FineCalculator(loanRulesRegistry),
                 notificationService,
                 new ReportGenerator(),
-                new ReceiptPrinter(System.out)
+                new ReceiptPrinter(System.out),
+                loanRulesRegistry
         );
     }
 
     private LibraryManager(Clock clock, MemberRepository members, BookInventoryService inventory,
                            LoanRepository loanRepository, MemberValidator validator,
                            FineCalculator fineCalculator, EmailNotificationService notifications,
-                           ReportGenerator reports, ReceiptPrinter printer) {
+                           ReportGenerator reports, ReceiptPrinter printer,
+                           LoanRulesRegistry loanRulesRegistry) {
         this(
                 inventory,
                 members,
-                new LoanService(members, inventory, validator, loanRepository, clock),
+                new LoanService(members, inventory, validator, loanRepository, clock, loanRulesRegistry),
                 fineCalculator,
                 notifications,
                 reports,
