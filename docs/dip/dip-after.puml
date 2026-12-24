@@ -1,0 +1,66 @@
+@startuml dip-after
+title Library Management System — After DIP refactoring
+
+class Main
+class ApplicationContainer
+class LibraryManager
+class BookInventoryService
+class LoanService
+class FineCalculator
+class EmailNotificationService
+class ReportGenerator
+class ReceiptPrinter
+class BookRepository
+class MemberRepository
+class LoanRepository
+class DatabaseConnection
+class LoanRulesRegistry
+
+interface BookStore
+interface MemberStore
+interface LoanStore
+interface ConnectionProvider
+interface NotificationService
+interface ReportFormatter
+interface ReceiptOutput
+interface LoanRulesProvider
+interface LibraryOperations
+
+Main --> ApplicationContainer : requests application
+ApplicationContainer --> LibraryManager : assembles
+ApplicationContainer --> BookRepository : creates
+ApplicationContainer --> MemberRepository : creates
+ApplicationContainer --> LoanRepository : creates
+ApplicationContainer --> DatabaseConnection : creates
+ApplicationContainer --> EmailNotificationService : creates
+ApplicationContainer --> ReportGenerator : creates
+ApplicationContainer --> ReceiptPrinter : creates
+ApplicationContainer --> LoanRulesRegistry : configures
+
+LibraryManager ..> LibraryOperations : implements
+LibraryManager --> MemberStore
+LibraryManager --> NotificationService
+LibraryManager --> ReportFormatter
+LibraryManager --> ReceiptOutput
+LibraryManager --> BookInventoryService
+LibraryManager --> LoanService
+LibraryManager --> FineCalculator
+BookInventoryService --> BookStore
+LoanService --> MemberStore
+LoanService --> LoanStore
+LoanService --> BookInventoryService
+LoanService --> LoanRulesProvider
+FineCalculator --> LoanRulesProvider
+
+BookRepository ..|> BookStore
+MemberRepository ..|> MemberStore
+LoanRepository ..|> LoanStore
+BookRepository --> ConnectionProvider
+MemberRepository --> ConnectionProvider
+LoanRepository --> ConnectionProvider
+DatabaseConnection ..|> ConnectionProvider
+EmailNotificationService ..|> NotificationService
+ReportGenerator ..|> ReportFormatter
+ReceiptPrinter ..|> ReceiptOutput
+LoanRulesRegistry ..|> LoanRulesProvider
+@enduml

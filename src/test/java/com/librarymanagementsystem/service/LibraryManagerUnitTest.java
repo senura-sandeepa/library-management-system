@@ -6,10 +6,11 @@ import com.librarymanagementsystem.model.Member;
 import com.librarymanagementsystem.model.StudentMember;
 import com.librarymanagementsystem.presentation.ReceiptPrinter;
 import com.librarymanagementsystem.presentation.ReportGenerator;
-import com.librarymanagementsystem.repository.BookRepository;
+import com.librarymanagementsystem.repository.BookStore;
 import com.librarymanagementsystem.repository.DataAccessException;
-import com.librarymanagementsystem.repository.LoanRepository;
-import com.librarymanagementsystem.repository.MemberRepository;
+import com.librarymanagementsystem.repository.LoanStore;
+import com.librarymanagementsystem.repository.MemberStore;
+import com.librarymanagementsystem.strategy.LoanRulesRegistry;
 import org.junit.jupiter.api.Test;
 
 import java.io.ByteArrayOutputStream;
@@ -19,6 +20,7 @@ import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
+import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -38,19 +40,23 @@ class LibraryManagerUnitTest {
         Loan loan = new Loan(book, student, LocalDate.of(2026, 12, 1), LocalDate.of(2026, 12, 15));
 
         final boolean[] notified = {false};
-        EmailNotificationService notifications = new EmailNotificationService() {
+        NotificationService notifications = new NotificationService() {
             @Override
             public void sendBorrowNotification(Member m, Book b) {
                 notified[0] = m.equals(student) && b.equals(book);
             }
+
+            @Override
+            public void sendReturnNotification(Member m, Book b) {
+            }
         };
 
         LoanService loanService = new LoanService(
-                new MemberRepository(),
-                new BookInventoryService(new BookRepository()),
+                emptyMembers(),
+                new BookInventoryService(emptyBooks()),
                 new MemberValidator(),
-                new LoanRepository(),
-                FIXED_CLOCK) {
+                emptyLoans(),
+                FIXED_CLOCK, LoanRulesRegistry.defaults()) {
             @Override
             public Loan borrow(String memberId, String isbn) {
                 return loan;
@@ -58,10 +64,10 @@ class LibraryManagerUnitTest {
         };
 
         LibraryManager manager = new LibraryManager(
-                new BookInventoryService(new BookRepository()),
-                new MemberRepository(),
+                new BookInventoryService(emptyBooks()),
+                emptyMembers(),
                 loanService,
-                new FineCalculator(),
+                new FineCalculator(LoanRulesRegistry.defaults()),
                 notifications,
                 new ReportGenerator(),
                 new ReceiptPrinter(new PrintStream(output)),
@@ -77,11 +83,11 @@ class LibraryManagerUnitTest {
     void borrowBookPrintsRejectionReasonWhenLoanRejected() {
         ByteArrayOutputStream output = new ByteArrayOutputStream();
         LoanService rejectingService = new LoanService(
-                new MemberRepository(),
-                new BookInventoryService(new BookRepository()),
+                emptyMembers(),
+                new BookInventoryService(emptyBooks()),
                 new MemberValidator(),
-                new LoanRepository(),
-                FIXED_CLOCK) {
+                emptyLoans(),
+                FIXED_CLOCK, LoanRulesRegistry.defaults()) {
             @Override
             public Loan borrow(String memberId, String isbn) {
                 throw new LoanRejectedException("Guest members are not allowed to borrow books.");
@@ -89,10 +95,10 @@ class LibraryManagerUnitTest {
         };
 
         LibraryManager manager = new LibraryManager(
-                new BookInventoryService(new BookRepository()),
-                new MemberRepository(),
+                new BookInventoryService(emptyBooks()),
+                emptyMembers(),
                 rejectingService,
-                new FineCalculator(),
+                new FineCalculator(LoanRulesRegistry.defaults()),
                 new EmailNotificationService(),
                 new ReportGenerator(),
                 new ReceiptPrinter(new PrintStream(output)),
@@ -107,11 +113,11 @@ class LibraryManagerUnitTest {
     void calculateFineReturnsZeroAndPrintsErrorOnDataAccessException() {
         ByteArrayOutputStream output = new ByteArrayOutputStream();
         LoanService failingService = new LoanService(
-                new MemberRepository(),
-                new BookInventoryService(new BookRepository()),
+                emptyMembers(),
+                new BookInventoryService(emptyBooks()),
                 new MemberValidator(),
-                new LoanRepository(),
-                FIXED_CLOCK) {
+                emptyLoans(),
+                FIXED_CLOCK, LoanRulesRegistry.defaults()) {
             @Override
             public Optional<Loan> findActiveLoan(String memberId, String isbn) {
                 throw new DataAccessException(new SQLException("DB offline"));
@@ -119,10 +125,10 @@ class LibraryManagerUnitTest {
         };
 
         LibraryManager manager = new LibraryManager(
-                new BookInventoryService(new BookRepository()),
-                new MemberRepository(),
+                new BookInventoryService(emptyBooks()),
+                emptyMembers(),
                 failingService,
-                new FineCalculator(),
+                new FineCalculator(LoanRulesRegistry.defaults()),
                 new EmailNotificationService(),
                 new ReportGenerator(),
                 new ReceiptPrinter(new PrintStream(output)),
@@ -132,5 +138,68 @@ class LibraryManagerUnitTest {
 
         assertEquals(0.0, fine);
         assertTrue(output.toString().contains("Error calculating fine: DB offline"));
+    }
+
+    private static BookStore emptyBooks() {
+        return new BookStore() {
+            @Override
+            public void save(Book book) {
+            }
+
+            @Override
+            public boolean deleteByIsbn(String isbn) {
+                return false;
+            }
+
+            @Override
+            public Optional<Book> findByIsbn(String isbn) {
+                return Optional.empty();
+            }
+
+            @Override
+            public List<Book> findAll() {
+                return List.of();
+            }
+        };
+    }
+
+    private static MemberStore emptyMembers() {
+        return new MemberStore() {
+            @Override
+            public void save(Member member) {
+            }
+
+            @Override
+            public Optional<Member> findById(String memberId) {
+                return Optional.empty();
+            }
+
+            @Override
+            public List<Member> findAll() {
+                return List.of();
+            }
+        };
+    }
+
+    private static LoanStore emptyLoans() {
+        return new LoanStore() {
+            @Override
+            public void saveCheckout(Loan loan) {
+            }
+
+            @Override
+            public void saveReturn(Loan loan) {
+            }
+
+            @Override
+            public Optional<Loan> findActive(String memberId, String isbn) {
+                return Optional.empty();
+            }
+
+            @Override
+            public List<Loan> findAll() {
+                return List.of();
+            }
+        };
     }
 }

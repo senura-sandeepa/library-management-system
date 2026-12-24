@@ -1,6 +1,6 @@
 package com.librarymanagementsystem.repository;
 
-import com.librarymanagementsystem.database.DatabaseConnection;
+import com.librarymanagementsystem.database.ConnectionProvider;
 import com.librarymanagementsystem.model.Book;
 
 import java.sql.Connection;
@@ -12,12 +12,19 @@ import java.util.List;
 import java.util.Optional;
 
 /** Reason to change: how books are stored. */
-public class BookRepository {
+public class BookRepository implements BookStore {
 
+    private final ConnectionProvider connections;
+
+    public BookRepository(ConnectionProvider connections) {
+        this.connections = connections;
+    }
+
+    @Override
     public void save(Book book) {
         String sql = "INSERT INTO books (isbn, title, author, available) VALUES (?, ?, ?, ?)";
 
-        try (Connection connection = DatabaseConnection.getConnection();
+        try (Connection connection = connections.openConnection();
              PreparedStatement statement = connection.prepareStatement(sql)) {
 
             statement.setString(1, book.getIsbn());
@@ -32,10 +39,11 @@ public class BookRepository {
     }
 
     /** @return true if a book was deleted, false if the ISBN was not found */
+    @Override
     public boolean deleteByIsbn(String isbn) {
         String sql = "DELETE FROM books WHERE isbn = ?";
 
-        try (Connection connection = DatabaseConnection.getConnection();
+        try (Connection connection = connections.openConnection();
              PreparedStatement statement = connection.prepareStatement(sql)) {
 
             statement.setString(1, isbn);
@@ -46,10 +54,11 @@ public class BookRepository {
         }
     }
 
+    @Override
     public Optional<Book> findByIsbn(String isbn) {
         String sql = "SELECT * FROM books WHERE isbn = ?";
 
-        try (Connection connection = DatabaseConnection.getConnection();
+        try (Connection connection = connections.openConnection();
              PreparedStatement statement = connection.prepareStatement(sql)) {
 
             statement.setString(1, isbn);
@@ -63,11 +72,12 @@ public class BookRepository {
         }
     }
 
+    @Override
     public List<Book> findAll() {
         String sql = "SELECT * FROM books";
         List<Book> books = new ArrayList<>();
 
-        try (Connection connection = DatabaseConnection.getConnection();
+        try (Connection connection = connections.openConnection();
              PreparedStatement statement = connection.prepareStatement(sql);
              ResultSet resultSet = statement.executeQuery()) {
 

@@ -8,7 +8,7 @@ import java.util.Objects;
  * Registry for member-specific loan and fine rules.
  * New member rules can be registered without changing LibraryManager.
  */
-public class LoanRulesRegistry {
+public class LoanRulesRegistry implements LoanRulesProvider {
     private final Map<String, LoanRules> rules = new HashMap<>();
 
     public void register(String memberType, LoanRules loanRules) {
@@ -18,6 +18,7 @@ public class LoanRulesRegistry {
         rules.put(memberType.trim().toUpperCase(), Objects.requireNonNull(loanRules));
     }
 
+    @Override
     public LoanRules rulesFor(String memberType) {
         if (memberType == null) {
             throw new IllegalArgumentException("memberType must not be null");

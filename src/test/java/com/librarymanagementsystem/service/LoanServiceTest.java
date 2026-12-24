@@ -5,9 +5,10 @@ import com.librarymanagementsystem.model.GuestMember;
 import com.librarymanagementsystem.model.Loan;
 import com.librarymanagementsystem.model.Member;
 import com.librarymanagementsystem.model.StudentMember;
-import com.librarymanagementsystem.repository.BookRepository;
-import com.librarymanagementsystem.repository.LoanRepository;
-import com.librarymanagementsystem.repository.MemberRepository;
+import com.librarymanagementsystem.repository.BookStore;
+import com.librarymanagementsystem.repository.LoanStore;
+import com.librarymanagementsystem.repository.MemberStore;
+import com.librarymanagementsystem.strategy.LoanRulesRegistry;
 import org.junit.jupiter.api.Test;
 
 import java.time.Clock;
@@ -36,20 +37,43 @@ class LoanServiceTest {
     private final List<Loan> loanTable = new ArrayList<>();
 
     private final LoanService service = new LoanService(
-            new MemberRepository() {
+            new MemberStore() {
+                @Override
+                public void save(Member member) {
+                }
+
                 @Override
                 public Optional<Member> findById(String id) {
                     return Optional.ofNullable(memberTable.get(id));
                 }
+
+                @Override
+                public List<Member> findAll() {
+                    return List.copyOf(memberTable.values());
+                }
             },
-            new BookInventoryService(new BookRepository() {
+            new BookInventoryService(new BookStore() {
+                @Override
+                public void save(Book ignored) {
+                }
+
+                @Override
+                public boolean deleteByIsbn(String isbn) {
+                    return false;
+                }
+
                 @Override
                 public Optional<Book> findByIsbn(String isbn) {
                     return isbn.equals(book.getIsbn()) ? Optional.of(book) : Optional.empty();
                 }
+
+                @Override
+                public List<Book> findAll() {
+                    return List.of(book);
+                }
             }),
             new MemberValidator(),
-            new LoanRepository() {
+            new LoanStore() {
                 @Override
                 public void saveCheckout(Loan loan) {
                     loanTable.add(loan);
@@ -57,6 +81,11 @@ class LoanServiceTest {
 
                 @Override
                 public void saveReturn(Loan loan) {
+                }
+
+                @Override
+                public List<Loan> findAll() {
+                    return List.copyOf(loanTable);
                 }
 
                 @Override
@@ -68,7 +97,8 @@ class LoanServiceTest {
                             .findFirst();
                 }
             },
-            Clock.fixed(Instant.parse("2026-12-01T10:00:00Z"), ZoneOffset.UTC));
+            Clock.fixed(Instant.parse("2026-12-01T10:00:00Z"), ZoneOffset.UTC),
+            LoanRulesRegistry.defaults());
 
     @Test
     void borrowCreatesAFourteenDayLoanAndUpdatesBookAvailability() {

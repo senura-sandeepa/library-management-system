@@ -4,13 +4,10 @@ import com.librarymanagementsystem.interfaces.LibraryOperations;
 import com.librarymanagementsystem.model.Book;
 import com.librarymanagementsystem.model.Loan;
 import com.librarymanagementsystem.model.Member;
-import com.librarymanagementsystem.presentation.ReceiptPrinter;
-import com.librarymanagementsystem.presentation.ReportGenerator;
-import com.librarymanagementsystem.repository.BookRepository;
+import com.librarymanagementsystem.presentation.ReceiptOutput;
+import com.librarymanagementsystem.presentation.ReportFormatter;
 import com.librarymanagementsystem.repository.DataAccessException;
-import com.librarymanagementsystem.repository.LoanRepository;
-import com.librarymanagementsystem.repository.MemberRepository;
-import com.librarymanagementsystem.strategy.LoanRulesRegistry;
+import com.librarymanagementsystem.repository.MemberStore;
 
 import java.time.Clock;
 import java.time.LocalDate;
@@ -25,56 +22,18 @@ import java.time.LocalDate;
 public class LibraryManager implements LibraryOperations {
 
     private final BookInventoryService inventory;
-    private final MemberRepository members;
+    private final MemberStore members;
     private final LoanService loanService;
     private final FineCalculator fineCalculator;
-    private final EmailNotificationService notifications;
-    private final ReportGenerator reports;
-    private final ReceiptPrinter printer;
+    private final NotificationService notifications;
+    private final ReportFormatter reports;
+    private final ReceiptOutput printer;
     private final Clock clock;
 
-    /** Default MySQL-backed wiring; Member 5 (DIP) moves this wiring to AppContainer. */
-    public LibraryManager(EmailNotificationService notificationService) {
-        this(notificationService, LoanRulesRegistry.defaults());
-    }
-
-    /** Constructor injection keeps loan and fine policies replaceable without changing this coordinator. */
-    public LibraryManager(EmailNotificationService notificationService, LoanRulesRegistry loanRulesRegistry) {
-        this(
-                Clock.systemDefaultZone(),
-                new MemberRepository(),
-                new BookInventoryService(new BookRepository()),
-                new LoanRepository(),
-                new MemberValidator(),
-                new FineCalculator(loanRulesRegistry),
-                notificationService,
-                new ReportGenerator(),
-                new ReceiptPrinter(System.out),
-                loanRulesRegistry
-        );
-    }
-
-    private LibraryManager(Clock clock, MemberRepository members, BookInventoryService inventory,
-                           LoanRepository loanRepository, MemberValidator validator,
-                           FineCalculator fineCalculator, EmailNotificationService notifications,
-                           ReportGenerator reports, ReceiptPrinter printer,
-                           LoanRulesRegistry loanRulesRegistry) {
-        this(
-                inventory,
-                members,
-                new LoanService(members, inventory, validator, loanRepository, clock, loanRulesRegistry),
-                fineCalculator,
-                notifications,
-                reports,
-                printer,
-                clock
-        );
-    }
-
-    public LibraryManager(BookInventoryService inventory, MemberRepository members,
+    public LibraryManager(BookInventoryService inventory, MemberStore members,
                           LoanService loanService, FineCalculator fineCalculator,
-                          EmailNotificationService notifications, ReportGenerator reports,
-                          ReceiptPrinter printer, Clock clock) {
+                          NotificationService notifications, ReportFormatter reports,
+                          ReceiptOutput printer, Clock clock) {
         this.inventory = inventory;
         this.members = members;
         this.loanService = loanService;

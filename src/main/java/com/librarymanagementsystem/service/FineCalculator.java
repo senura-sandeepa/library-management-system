@@ -1,7 +1,7 @@
 package com.librarymanagementsystem.service;
 
 import com.librarymanagementsystem.model.Loan;
-import com.librarymanagementsystem.strategy.LoanRulesRegistry;
+import com.librarymanagementsystem.strategy.LoanRulesProvider;
 
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
@@ -10,13 +10,9 @@ import java.util.Objects;
 /** Reason to change: the overdue fine rule. */
 public class FineCalculator {
 
-    private final LoanRulesRegistry loanRulesRegistry;
+    private final LoanRulesProvider loanRulesRegistry;
 
-    public FineCalculator() {
-        this(LoanRulesRegistry.defaults());
-    }
-
-    public FineCalculator(LoanRulesRegistry loanRulesRegistry) {
+    public FineCalculator(LoanRulesProvider loanRulesRegistry) {
         this.loanRulesRegistry = Objects.requireNonNull(loanRulesRegistry);
     }
 
