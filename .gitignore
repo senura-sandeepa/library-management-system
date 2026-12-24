@@ -53,7 +53,7 @@ build/
 ### Temporary files ###
 *.tmp
 *.bak
-
+src/main/resources/local.application.properties
 ### Windows ###
 Thumbs.db
 Desktop.ini
