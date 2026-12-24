@@ -1,9 +1,6 @@
 package com.librarymanagementsystem.service;
 
-import com.librarymanagementsystem.model.GuestMember;
 import com.librarymanagementsystem.model.Loan;
-import com.librarymanagementsystem.model.Member;
-import com.librarymanagementsystem.model.StudentMember;
 import com.librarymanagementsystem.strategy.LoanRulesRegistry;
 
 import java.time.LocalDate;
@@ -25,18 +22,7 @@ public class FineCalculator {
 
     public double calculate(Loan loan, LocalDate onDate) {
         long overdueDays = ChronoUnit.DAYS.between(loan.getDueDate(), onDate);
-        String memberType = resolveMemberType(loan.getMember());
+        String memberType = loan.getMember().getMemberType();
         return loanRulesRegistry.rulesFor(memberType).fineStrategy().calculateFine(overdueDays);
-    }
-
-    private static String resolveMemberType(Member member) {
-        if (member instanceof StudentMember) {
-            return "STUDENT";
-        }
-        if (member instanceof GuestMember) {
-            return "GUEST";
-        }
-        throw new IllegalArgumentException(
-                "Unsupported member type: " + (member == null ? "null" : member.getClass().getSimpleName()));
     }
 }

@@ -94,7 +94,7 @@ class LoanServiceTest {
     void refusedLoansAreNotSaved() {
         assertRejected("Member or book not found.", () -> service.borrow("M999", "ISBN001"));
         assertRejected("Member or book not found.", () -> service.borrow("M001", "ISBN999"));
-        assertRejected("Guest members are not allowed to borrow books.",
+        assertRejected("Member is not allowed to borrow books.",
                 () -> service.borrow("M002", "ISBN001"));
         assertTrue(loanTable.isEmpty());
     }

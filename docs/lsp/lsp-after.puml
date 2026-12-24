@@ -1,0 +1,26 @@
+@startuml lsp-after
+abstract class Member {
+  + getMemberId() : String
+  + getName() : String
+  + getEmail() : String
+  + {abstract} getMemberType() : String
+  + canBorrow() : boolean
+}
+
+abstract class BorrowingMember {
+  + canBorrow() : boolean
+  + borrowBook(book : Book) : boolean
+}
+
+class StudentMember {
+  + getMemberType() : String
+}
+
+class GuestMember {
+  + getMemberType() : String
+}
+
+Member <|-- BorrowingMember
+Member <|-- GuestMember
+BorrowingMember <|-- StudentMember
+@enduml

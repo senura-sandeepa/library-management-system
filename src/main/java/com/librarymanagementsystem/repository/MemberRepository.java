@@ -18,7 +18,7 @@ public class MemberRepository {
 
     public void save(Member member) {
         String sql = "INSERT INTO members (member_id, name, email, member_type) VALUES (?, ?, ?, ?)";
-        String memberType = resolveMemberType(member);
+        String memberType = requireMemberType(member);
 
         try (Connection connection = DatabaseConnection.getConnection();
              PreparedStatement statement = connection.prepareStatement(sql)) {
@@ -69,15 +69,11 @@ public class MemberRepository {
         }
     }
 
-    private static String resolveMemberType(Member member) {
-        if (member instanceof StudentMember) {
-            return "STUDENT";
+    private static String requireMemberType(Member member) {
+        if (member == null || member.getMemberType() == null || member.getMemberType().isBlank()) {
+            throw new IllegalArgumentException("Member type must not be blank.");
         }
-        if (member instanceof GuestMember) {
-            return "GUEST";
-        }
-        throw new IllegalArgumentException(
-                "Unsupported member type: " + (member == null ? "null" : member.getClass().getSimpleName()));
+        return member.getMemberType();
     }
 
     static Member mapRow(ResultSet resultSet) throws SQLException {

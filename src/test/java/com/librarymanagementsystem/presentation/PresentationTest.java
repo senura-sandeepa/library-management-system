@@ -35,10 +35,23 @@ class PresentationTest {
     }
 
     @Test
-    void memberListRejectsUnsupportedMemberType() {
+    void memberListFormatsCustomMemberTypePolymorphically() {
         Member custom = new Member("M099", "Alex", "alex@example.com") {
             @Override
-            public void borrowBook(Book book) {
+            public String getMemberType() {
+                return "FACULTY";
+            }
+        };
+        assertEquals("\n--- MEMBER LIST ---\nM099 | Alex | alex@example.com | FACULTY",
+                new ReportGenerator().memberList(List.of(custom)));
+    }
+
+    @Test
+    void memberListRejectsBlankMemberType() {
+        Member custom = new Member("M099", "Alex", "alex@example.com") {
+            @Override
+            public String getMemberType() {
+                return "";
             }
         };
         assertThrows(IllegalArgumentException.class,

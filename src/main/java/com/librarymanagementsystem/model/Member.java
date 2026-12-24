@@ -1,5 +1,10 @@
 package com.librarymanagementsystem.model;
 
+/**
+ * Base contract for all library members.
+ * Non-borrowing members (e.g., GuestMember) are valid Member subtypes without
+ * needing to throw UnsupportedOperationException for borrowing.
+ */
 public abstract class Member {
     protected String memberId;
     protected String name;
@@ -23,5 +28,9 @@ public abstract class Member {
         return email;
     }
 
-    public abstract void borrowBook(Book book);
+    public abstract String getMemberType();
+
+    public boolean canBorrow() {
+        return false;
+    }
 }

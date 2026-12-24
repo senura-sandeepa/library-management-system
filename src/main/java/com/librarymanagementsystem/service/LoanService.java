@@ -1,10 +1,8 @@
 package com.librarymanagementsystem.service;
 
 import com.librarymanagementsystem.model.Book;
-import com.librarymanagementsystem.model.GuestMember;
 import com.librarymanagementsystem.model.Loan;
 import com.librarymanagementsystem.model.Member;
-import com.librarymanagementsystem.model.StudentMember;
 import com.librarymanagementsystem.repository.LoanRepository;
 import com.librarymanagementsystem.repository.MemberRepository;
 import com.librarymanagementsystem.strategy.LoanRulesRegistry;
@@ -52,7 +50,7 @@ public class LoanService {
         memberValidator.requireCanBorrow(member.get());
         inventory.requireAvailable(book.get());
 
-        String memberType = resolveMemberType(member.get());
+        String memberType = member.get().getMemberType();
         int loanDays = loanRulesRegistry.rulesFor(memberType).loanPolicy().loanDays();
         LocalDate today = LocalDate.now(clock);
         Loan loan = new Loan(book.get(), member.get(), today, today.plusDays(loanDays));
@@ -77,16 +75,5 @@ public class LoanService {
 
     public List<Loan> listLoans() {
         return loans.findAll();
-    }
-
-    private static String resolveMemberType(Member member) {
-        if (member instanceof StudentMember) {
-            return "STUDENT";
-        }
-        if (member instanceof GuestMember) {
-            return "GUEST";
-        }
-        throw new IllegalArgumentException(
-                "Unsupported member type: " + (member == null ? "null" : member.getClass().getSimpleName()));
     }
 }

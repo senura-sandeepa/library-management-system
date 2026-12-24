@@ -1,0 +1,19 @@
+@startuml lsp-before
+abstract class Member {
+  + getMemberId() : String
+  + getName() : String
+  + getEmail() : String
+  + {abstract} borrowBook(book : Book) : void
+}
+
+class StudentMember {
+  + borrowBook(book : Book) : void
+}
+
+class GuestMember {
+  + borrowBook(book : Book) : void <<throws UnsupportedOperationException>>
+}
+
+Member <|-- StudentMember
+Member <|-- GuestMember
+@enduml
