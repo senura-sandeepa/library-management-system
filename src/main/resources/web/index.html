@@ -3,11 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Aurelia — Library Management System</title>
+    <title>Library Management System</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
     <script src="https://unpkg.com/lucide@latest"></script>
     <script>
         tailwind.config = {
@@ -36,230 +36,175 @@
         }
     </script>
     <style>
-        body { background-color: #FAF9F6; color: #1C1917; font-family: 'Inter', sans-serif; -webkit-font-smoothing: antialiased; }
+        html, body { background-color: #FAF9F6; color: #1C1917; font-family: 'Inter', sans-serif; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
         ::-webkit-scrollbar { width: 6px; height: 6px; }
         ::-webkit-scrollbar-track { background: transparent; }
         ::-webkit-scrollbar-thumb { background: #D6D3D1; border-radius: 9999px; }
         ::-webkit-scrollbar-thumb:hover { background: #A8A29E; }
-        .view-panel { animation: panelFade 0.28s cubic-bezier(0.16, 1, 0.3, 1); }
-        @keyframes panelFade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+        .view-panel { animation: panelFade 0.24s cubic-bezier(0.16, 1, 0.3, 1); }
+        @keyframes panelFade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
         .book-spine::before { content: ''; position: absolute; left: 10px; top: 0; bottom: 0; width: 1px; background: rgba(255,255,255,0.25); box-shadow: -1px 0 2px rgba(0,0,0,0.18); }
-        .bento-card { transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.24s ease, border-color 0.24s ease; }
+        .bento-card { transition: transform 0.22s ease, box-shadow 0.22s ease; }
         .bento-card:hover { transform: translateY(-2px); box-shadow: 0 12px 30px -6px rgba(28,25,23,0.07), 0 4px 10px -2px rgba(28,25,23,0.02); }
         .drawer-backdrop { transition: opacity 0.25s ease; }
-        .drawer-panel { transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1); }
+        .drawer-panel { transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1); }
     </style>
 </head>
-<body class="min-h-screen flex flex-col selection:bg-orange-100 selection:text-terracotta">
+<body class="min-h-screen w-full flex flex-col selection:bg-orange-100 selection:text-terracotta">
 
-    <!-- TOP SLIM FLOATING HEADER -->
-    <header class="sticky top-0 z-40 px-4 sm:px-6 lg:px-8 pt-4 pb-2 pointer-events-none">
-        <div class="max-w-7xl mx-auto flex items-center justify-between gap-4 bg-white/85 backdrop-blur-xl border border-stoneborder rounded-full px-4 sm:px-5 py-2.5 shadow-soft pointer-events-auto">
-            <button onclick="switchTab('overview')" class="flex items-center gap-2.5 group focus:outline-none">
-                <div class="w-8 h-8 rounded-full bg-espresso text-alabaster flex items-center justify-center shadow-sm group-hover:bg-terracotta transition-colors">
+    <!-- HEADER (Auto-adjusts to window width) -->
+    <header class="sticky top-0 z-40 w-full px-3 sm:px-6 lg:px-8 pt-3 pb-2 pointer-events-none">
+        <div class="w-full max-w-[1440px] mx-auto flex flex-wrap items-center justify-between gap-3 bg-white/90 backdrop-blur-xl border border-stoneborder rounded-2xl sm:rounded-full px-4 py-2.5 shadow-soft pointer-events-auto">
+            <button onclick="switchTab('overview')" class="flex items-center gap-2.5 group focus:outline-none min-w-0">
+                <div class="w-8 h-8 rounded-full bg-espresso text-alabaster flex items-center justify-center shrink-0 group-hover:bg-terracotta transition-colors">
                     <i data-lucide="book-open" class="w-4 h-4"></i>
                 </div>
-                <span class="font-serif text-xl font-medium tracking-tight text-espresso">Aurelia</span>
+                <span class="font-serif text-lg sm:text-xl font-medium tracking-tight text-espresso truncate">Library Management System</span>
             </button>
 
             <nav class="hidden md:flex items-center gap-1 bg-alabaster p-1 rounded-full border border-stoneborder/80" aria-label="Primary Navigation">
                 <button onclick="switchTab('overview')" data-nav="overview" class="nav-pill px-4 py-1.5 rounded-full text-sm font-medium transition-all bg-white text-espresso shadow-sm">Overview</button>
-                <button onclick="switchTab('catalog')" data-nav="catalog" class="nav-pill px-4 py-1.5 rounded-full text-sm font-medium transition-all text-taupe hover:text-espresso">Catalog</button>
-                <button onclick="switchTab('circulation')" data-nav="circulation" class="nav-pill px-4 py-1.5 rounded-full text-sm font-medium transition-all text-taupe hover:text-espresso">Circulation</button>
+                <button onclick="switchTab('catalog')" data-nav="catalog" class="nav-pill px-4 py-1.5 rounded-full text-sm font-medium transition-all text-taupe hover:text-espresso">Books</button>
+                <button onclick="switchTab('circulation')" data-nav="circulation" class="nav-pill px-4 py-1.5 rounded-full text-sm font-medium transition-all text-taupe hover:text-espresso">Borrow &amp; Return</button>
                 <button onclick="switchTab('members')" data-nav="members" class="nav-pill px-4 py-1.5 rounded-full text-sm font-medium transition-all text-taupe hover:text-espresso">Members</button>
             </nav>
 
-            <div class="flex items-center gap-2.5">
-                <button onclick="loadAll(true)" class="relative w-9 h-9 rounded-full border border-stoneborder bg-white hover:bg-alabaster flex items-center justify-center text-taupe hover:text-espresso transition-colors" title="Refresh from MySQL">
+            <div class="flex items-center gap-2 shrink-0">
+                <button onclick="loadAll(true)" class="w-9 h-9 rounded-full border border-stoneborder bg-white hover:bg-alabaster flex items-center justify-center text-taupe hover:text-espresso transition-colors" title="Refresh from database">
                     <i data-lucide="refresh-cw" class="w-4 h-4"></i>
                 </button>
-                <div class="w-9 h-9 rounded-full bg-stone-200 border border-stoneborder flex items-center justify-center text-xs font-semibold text-espresso select-none" title="Library Management System">LMS</div>
             </div>
         </div>
 
-        <div class="md:hidden mt-2 max-w-md mx-auto flex items-center justify-between gap-1 bg-white/90 backdrop-blur-lg p-1 rounded-full border border-stoneborder shadow-soft pointer-events-auto overflow-x-auto">
+        <div class="md:hidden mt-2 w-full max-w-lg mx-auto flex items-center justify-between gap-1 bg-white/95 backdrop-blur-lg p-1 rounded-full border border-stoneborder shadow-soft pointer-events-auto overflow-x-auto">
             <button onclick="switchTab('overview')" data-nav="overview" class="nav-pill flex-1 px-3 py-1.5 rounded-full text-xs font-medium transition-all bg-espresso text-white whitespace-nowrap">Overview</button>
-            <button onclick="switchTab('catalog')" data-nav="catalog" class="nav-pill flex-1 px-3 py-1.5 rounded-full text-xs font-medium transition-all text-taupe whitespace-nowrap">Catalog</button>
-            <button onclick="switchTab('circulation')" data-nav="circulation" class="nav-pill flex-1 px-3 py-1.5 rounded-full text-xs font-medium transition-all text-taupe whitespace-nowrap">Circulation</button>
+            <button onclick="switchTab('catalog')" data-nav="catalog" class="nav-pill flex-1 px-3 py-1.5 rounded-full text-xs font-medium transition-all text-taupe whitespace-nowrap">Books</button>
+            <button onclick="switchTab('circulation')" data-nav="circulation" class="nav-pill flex-1 px-3 py-1.5 rounded-full text-xs font-medium transition-all text-taupe whitespace-nowrap">Borrow &amp; Return</button>
             <button onclick="switchTab('members')" data-nav="members" class="nav-pill flex-1 px-3 py-1.5 rounded-full text-xs font-medium transition-all text-taupe whitespace-nowrap">Members</button>
         </div>
     </header>
 
-    <main class="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+    <!-- MAIN CONTENT (Fluid responsive container) -->
+    <main class="flex-1 w-full max-w-[1440px] mx-auto px-3 sm:px-6 lg:px-8 py-5 sm:py-7">
 
         <!-- 1. OVERVIEW -->
         <section id="view-overview" class="view-panel space-y-5">
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-                <div class="lg:col-span-8 bg-white border border-stoneborder rounded-3xl p-6 sm:p-8 shadow-soft bento-card flex flex-col justify-between relative overflow-hidden">
-                    <div class="absolute -top-24 -right-24 w-64 h-64 rounded-full bg-orange-100/50 blur-3xl pointer-events-none"></div>
-                    <div class="relative z-10">
-                        <div class="inline-flex items-center gap-2 text-xs font-medium text-taupe mb-4">
-                            <span class="w-1.5 h-1.5 rounded-full bg-sage"></span>
-                            <span id="today-date"></span>
-                            <span class="text-stone-300">&bull;</span>
-                            <span>Library Management System (SOLID + MySQL)</span>
-                        </div>
-                        <h1 class="font-serif text-3xl sm:text-4xl lg:text-[2.75rem] leading-[1.12] font-medium text-espresso tracking-tight">
-                            Welcome to Aurelia.<br>
-                            <span class="italic text-taupe font-normal">The archive is quiet &amp; organized.</span>
-                        </h1>
+                <div class="lg:col-span-7 bg-white border border-stoneborder rounded-3xl p-5 sm:p-7 shadow-soft bento-card flex flex-col justify-between">
+                    <div>
+                        <p id="today-date" class="text-xs font-medium text-taupe mb-2"></p>
+                        <h1 class="font-serif text-2xl sm:text-3xl lg:text-4xl font-medium text-espresso tracking-tight">Library Operations</h1>
+                        <p class="text-sm text-taupe mt-1">Manage books, members, borrowing, returns, and overdue fines.</p>
                     </div>
 
-                    <div class="relative z-10 mt-8 space-y-4">
+                    <div class="mt-6 space-y-3.5">
                         <form onsubmit="handleQuickScan(event)" class="flex flex-col sm:flex-row gap-2.5">
-                            <div class="relative flex-1">
-                                <i data-lucide="scan-barcode" class="w-4 h-4 text-taupe absolute left-4 top-1/2 -translate-y-1/2"></i>
-                                <input id="quick-scan-input" type="text" placeholder="Scan ISBN or search a title (e.g. ISBN001)..." class="w-full pl-11 pr-4 py-3 text-sm bg-alabaster border border-stoneborder rounded-2xl focus:outline-none focus:ring-2 focus:ring-terracotta/25 focus:border-terracotta transition-all placeholder:text-stone-400">
+                            <div class="relative flex-1 min-w-0">
+                                <i data-lucide="search" class="w-4 h-4 text-taupe absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                                <input id="quick-scan-input" type="text" placeholder="Look up book by ISBN or title..." class="w-full pl-10 pr-4 py-2.5 text-sm bg-alabaster border border-stoneborder rounded-2xl focus:outline-none focus:ring-2 focus:ring-terracotta/25 focus:border-terracotta">
                             </div>
-                            <button type="submit" class="px-5 py-3 bg-espresso hover:bg-terracotta text-white text-sm font-medium rounded-2xl transition-colors whitespace-nowrap shadow-sm">Look Up</button>
+                            <button type="submit" class="px-5 py-2.5 bg-espresso hover:bg-terracotta text-white text-sm font-medium rounded-2xl transition-colors whitespace-nowrap">Look Up</button>
                         </form>
-                        <div class="flex flex-wrap items-center gap-2.5">
-                            <button onclick="switchTab('circulation')" class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-terracotta hover:bg-terracotta-hover text-white text-xs sm:text-sm font-medium transition-colors shadow-sm">
-                                <i data-lucide="arrow-up-right" class="w-4 h-4"></i> Issue Book
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button onclick="switchTab('circulation')" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-terracotta hover:bg-terracotta-hover text-white text-xs sm:text-sm font-medium transition-colors">
+                                <i data-lucide="arrow-up-right" class="w-4 h-4"></i> Borrow / Return
                             </button>
-                            <button onclick="openAddBookDrawer()" class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-alabaster hover:bg-stone-100 text-espresso border border-stoneborder text-xs sm:text-sm font-medium transition-colors">
-                                <i data-lucide="plus" class="w-4 h-4"></i> Add Title
+                            <button onclick="openAddBookDrawer()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-alabaster hover:bg-stone-100 text-espresso border border-stoneborder text-xs sm:text-sm font-medium transition-colors">
+                                <i data-lucide="plus" class="w-4 h-4"></i> Add Book
                             </button>
-                            <button onclick="openAddMemberDrawer()" class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-alabaster hover:bg-stone-100 text-espresso border border-stoneborder text-xs sm:text-sm font-medium transition-colors">
+                            <button onclick="openAddMemberDrawer()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-alabaster hover:bg-stone-100 text-espresso border border-stoneborder text-xs sm:text-sm font-medium transition-colors">
                                 <i data-lucide="user-plus" class="w-4 h-4"></i> Register Member
                             </button>
                         </div>
                     </div>
                 </div>
 
-                <div class="lg:col-span-4 grid grid-cols-2 gap-4">
-                    <div class="col-span-2 bg-white border border-stoneborder rounded-3xl p-5 shadow-soft bento-card flex items-end justify-between">
-                        <div>
-                            <p class="text-xs font-medium text-taupe uppercase tracking-wider">Total Collection</p>
-                            <p id="kpi-total" class="font-serif text-4xl font-medium text-espresso mt-1.5">0</p>
-                            <p id="kpi-members-sub" class="text-xs text-sage font-medium mt-1">0 registered members</p>
-                        </div>
-                        <svg class="w-28 h-14 text-terracotta" viewBox="0 0 120 50" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <path d="M2 42 L22 36 L42 39 L62 24 L82 28 L102 12 L118 8" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-                            <path d="M2 42 L22 36 L42 39 L62 24 L82 28 L102 12 L118 8 L118 50 L2 50 Z" fill="url(#sparkGrad)" opacity="0.18"/>
-                            <defs>
-                                <linearGradient id="sparkGrad" x1="0" y1="0" x2="0" y2="1">
-                                    <stop offset="0%" stop-color="#C2410C"/>
-                                    <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
-                                </linearGradient>
-                            </defs>
-                        </svg>
-                    </div>
-
+                <!-- KPI Cards -->
+                <div class="lg:col-span-5 grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 gap-4">
                     <div class="bg-white border border-stoneborder rounded-3xl p-5 shadow-soft bento-card flex flex-col justify-between">
-                        <div class="w-8 h-8 rounded-full bg-slatebook-soft text-slatebook flex items-center justify-center mb-3">
-                            <i data-lucide="book-marked" class="w-4 h-4"></i>
-                        </div>
-                        <div>
-                            <p id="kpi-active" class="font-serif text-3xl font-medium text-espresso">0</p>
-                            <p class="text-xs text-taupe font-medium mt-0.5">Active Loans</p>
-                        </div>
+                        <p class="text-xs font-medium text-taupe uppercase tracking-wider">Total Books</p>
+                        <p id="kpi-total" class="font-serif text-3xl font-medium text-espresso mt-2">0</p>
                     </div>
-
                     <div class="bg-white border border-stoneborder rounded-3xl p-5 shadow-soft bento-card flex flex-col justify-between">
-                        <div class="w-8 h-8 rounded-full bg-terracotta-soft text-terracotta flex items-center justify-center mb-3">
-                            <i data-lucide="clock" class="w-4 h-4"></i>
-                        </div>
-                        <div class="flex items-baseline justify-between gap-2">
-                            <div>
-                                <p id="kpi-due-today" class="font-serif text-3xl font-medium text-espresso">0</p>
-                                <p class="text-xs text-taupe font-medium mt-0.5">Due Today</p>
-                            </div>
-                            <div class="text-right">
-                                <p id="kpi-overdue" class="font-serif text-2xl font-medium text-terracotta">0</p>
-                                <p class="text-[11px] text-terracotta font-medium">Overdue</p>
-                            </div>
+                        <p class="text-xs font-medium text-taupe uppercase tracking-wider">Available</p>
+                        <p id="kpi-available" class="font-serif text-3xl font-medium text-sage mt-2">0</p>
+                    </div>
+                    <div class="bg-white border border-stoneborder rounded-3xl p-5 shadow-soft bento-card flex flex-col justify-between">
+                        <p class="text-xs font-medium text-taupe uppercase tracking-wider">Active Loans</p>
+                        <p id="kpi-active" class="font-serif text-3xl font-medium text-slatebook mt-2">0</p>
+                    </div>
+                    <div class="bg-white border border-stoneborder rounded-3xl p-5 shadow-soft bento-card flex flex-col justify-between">
+                        <p class="text-xs font-medium text-taupe uppercase tracking-wider">Overdue / Members</p>
+                        <div class="flex items-baseline justify-between mt-2">
+                            <p id="kpi-overdue" class="font-serif text-3xl font-medium text-terracotta">0</p>
+                            <p id="kpi-members" class="text-xs text-taupe font-medium">0 members</p>
                         </div>
                     </div>
                 </div>
             </div>
 
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-                <div class="lg:col-span-8 bg-white border border-stoneborder rounded-3xl p-6 sm:p-7 shadow-soft bento-card flex flex-col justify-between">
-                    <div class="flex items-center justify-between mb-6">
-                        <div>
-                            <h2 class="font-serif text-2xl font-medium text-espresso">Collection Highlights</h2>
-                            <p class="text-xs text-taupe mt-0.5">Select any volume to inspect details, issue, or remove</p>
-                        </div>
-                        <button onclick="switchTab('catalog')" class="text-xs font-medium text-terracotta hover:underline inline-flex items-center gap-1">
-                            Full Catalog <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                <div class="lg:col-span-8 bg-white border border-stoneborder rounded-3xl p-5 sm:p-6 shadow-soft bento-card">
+                    <div class="flex items-center justify-between gap-2 mb-5">
+                        <h2 class="font-serif text-xl sm:text-2xl font-medium text-espresso">Books in Catalog</h2>
+                        <button onclick="switchTab('catalog')" class="text-xs font-medium text-terracotta hover:underline inline-flex items-center gap-1 whitespace-nowrap">
+                            View All <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
                         </button>
                     </div>
-                    <div id="trending-shelf" class="grid grid-cols-2 sm:grid-cols-4 gap-5 pt-2"></div>
+                    <div id="trending-shelf" class="grid grid-cols-2 sm:grid-cols-4 gap-4"></div>
                 </div>
 
-                <div class="lg:col-span-4 flex flex-col gap-5">
-                    <div class="bg-white border border-stoneborder rounded-3xl p-5 shadow-soft bento-card flex items-center gap-5">
-                        <div class="relative w-20 h-20 shrink-0">
-                            <svg class="w-full h-full -rotate-90" viewBox="0 0 80 80">
-                                <circle cx="40" cy="40" r="32" fill="none" stroke="#E7E5E4" stroke-width="7"/>
-                                <circle id="capacity-ring" cx="40" cy="40" r="32" fill="none" stroke="#C2410C" stroke-width="7" stroke-linecap="round" stroke-dasharray="201" stroke-dashoffset="201" class="transition-all duration-700"/>
-                            </svg>
-                            <div class="absolute inset-0 flex items-center justify-center">
-                                <span id="capacity-pct" class="font-serif text-lg font-medium text-espresso">0%</span>
-                            </div>
-                        </div>
-                        <div>
-                            <p class="text-xs font-medium uppercase tracking-wider text-taupe">Shelf Availability</p>
-                            <h3 class="font-serif text-lg font-medium text-espresso mt-0.5">Collection Status</h3>
-                            <p id="capacity-sub" class="text-xs text-taupe mt-1">Loading...</p>
-                        </div>
+                <div class="lg:col-span-4 bg-white border border-stoneborder rounded-3xl p-5 sm:p-6 shadow-soft bento-card flex flex-col">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="font-serif text-xl font-medium text-espresso">Recent Loans</h3>
+                        <span class="text-xs text-sage font-medium">Live</span>
                     </div>
-
-                    <div class="flex-1 bg-white border border-stoneborder rounded-3xl p-5 shadow-soft bento-card flex flex-col">
-                        <div class="flex items-center justify-between mb-4">
-                            <h3 class="font-serif text-lg font-medium text-espresso">Recent Loans</h3>
-                            <span class="inline-flex items-center gap-1.5 text-[11px] font-medium text-sage">
-                                <span class="w-1.5 h-1.5 rounded-full bg-sage animate-pulse"></span> Live
-                            </span>
-                        </div>
-                        <div id="activity-feed" class="space-y-3.5 flex-1"></div>
-                    </div>
+                    <div id="activity-feed" class="space-y-3 flex-1"></div>
                 </div>
             </div>
         </section>
 
-        <!-- 2. CATALOG -->
-        <section id="view-catalog" class="view-panel hidden space-y-6">
-            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+        <!-- 2. BOOKS CATALOG -->
+        <section id="view-catalog" class="view-panel hidden space-y-5">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
                 <div>
-                    <h1 class="font-serif text-3xl sm:text-4xl font-medium text-espresso tracking-tight">Curated Catalog</h1>
-                    <p class="text-sm text-taupe mt-1">Browse, filter, and manage every volume in the library database.</p>
+                    <h1 class="font-serif text-2xl sm:text-3xl font-medium text-espresso tracking-tight">Book Catalog</h1>
+                    <p class="text-sm text-taupe mt-1">Search, add, inspect, or remove books.</p>
                 </div>
-                <div class="flex items-center gap-2.5">
+                <div class="flex flex-wrap items-center gap-2.5">
                     <div class="inline-flex items-center bg-white border border-stoneborder p-1 rounded-full shadow-soft">
                         <button id="toggle-grid-btn" onclick="setCatalogMode('grid')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-espresso text-white transition-all">
-                            <i data-lucide="layout-grid" class="w-3.5 h-3.5"></i> Shelf
+                            <i data-lucide="layout-grid" class="w-3.5 h-3.5"></i> Grid
                         </button>
                         <button id="toggle-table-btn" onclick="setCatalogMode('table')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium text-taupe hover:text-espresso transition-all">
                             <i data-lucide="list" class="w-3.5 h-3.5"></i> Table
                         </button>
                     </div>
-                    <button onclick="openAddBookDrawer()" class="inline-flex items-center gap-2 px-4 py-2 bg-terracotta hover:bg-terracotta-hover text-white text-sm font-medium rounded-full transition-colors shadow-sm">
-                        <i data-lucide="plus" class="w-4 h-4"></i> Add Title
+                    <button onclick="openAddBookDrawer()" class="inline-flex items-center gap-2 px-4 py-2 bg-terracotta hover:bg-terracotta-hover text-white text-sm font-medium rounded-full transition-colors">
+                        <i data-lucide="plus" class="w-4 h-4"></i> Add Book
                     </button>
                 </div>
             </div>
 
-            <div class="bg-white border border-stoneborder rounded-3xl p-4 shadow-soft flex flex-col lg:flex-row gap-4 lg:items-center justify-between">
-                <div class="relative flex-1 max-w-md">
+            <div class="bg-white border border-stoneborder rounded-3xl p-4 shadow-soft flex flex-col md:flex-row gap-3 md:items-center justify-between">
+                <div class="relative flex-1 min-w-0 max-w-md">
                     <i data-lucide="search" class="w-4 h-4 text-taupe absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-                    <input id="catalog-search" type="text" oninput="renderCatalog()" placeholder="Search title, author, or ISBN..." class="w-full pl-10 pr-4 py-2 text-sm bg-alabaster border border-stoneborder rounded-full focus:outline-none focus:ring-2 focus:ring-terracotta/25 focus:border-terracotta transition-all">
+                    <input id="catalog-search" type="text" oninput="renderCatalog()" placeholder="Search title, author, or ISBN..." class="w-full pl-10 pr-4 py-2 text-sm bg-alabaster border border-stoneborder rounded-full focus:outline-none focus:ring-2 focus:ring-terracotta/25">
                 </div>
                 <div id="status-chips" class="flex flex-wrap items-center gap-2"></div>
             </div>
 
-            <div id="catalog-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-5"></div>
+            <div id="catalog-grid" class="grid grid-cols-1 xs:grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4"></div>
 
             <div id="catalog-table-container" class="hidden bg-white border border-stoneborder rounded-3xl shadow-soft overflow-hidden">
                 <div class="overflow-x-auto">
                     <table class="w-full text-left border-collapse">
                         <thead>
                             <tr class="border-b border-stoneborder bg-alabaster/70 text-[11px] font-semibold uppercase tracking-wider text-taupe">
-                                <th class="px-6 py-3.5">Title &amp; Author</th>
-                                <th class="px-6 py-3.5">ISBN</th>
-                                <th class="px-6 py-3.5">Status</th>
-                                <th class="px-6 py-3.5 text-right">Action</th>
+                                <th class="px-5 py-3">Title &amp; Author</th>
+                                <th class="px-5 py-3">ISBN</th>
+                                <th class="px-5 py-3">Status</th>
+                                <th class="px-5 py-3 text-right">Action</th>
                             </tr>
                         </thead>
                         <tbody id="catalog-tbody" class="divide-y divide-stoneborder/70 text-sm"></tbody>
@@ -268,82 +213,60 @@
             </div>
         </section>
 
-        <!-- 3. CIRCULATION DESK -->
-        <section id="view-circulation" class="view-panel hidden space-y-6">
+        <!-- 3. BORROW & RETURN -->
+        <section id="view-circulation" class="view-panel hidden space-y-5">
             <div>
-                <h1 class="font-serif text-3xl sm:text-4xl font-medium text-espresso tracking-tight">Circulation Desk</h1>
-                <p class="text-sm text-taupe mt-1">Issue available titles or process returns with automatic fine calculation.</p>
+                <h1 class="font-serif text-2xl sm:text-3xl font-medium text-espresso tracking-tight">Borrow &amp; Return</h1>
+                <p class="text-sm text-taupe mt-1">Issue available books or process returns with overdue fine calculation.</p>
             </div>
 
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                <div class="bg-white border border-stoneborder rounded-3xl p-6 sm:p-8 shadow-soft flex flex-col">
-                    <div class="flex items-center gap-3 pb-5 mb-6 border-b border-stoneborder/80">
-                        <div class="w-10 h-10 rounded-2xl bg-terracotta-soft text-terracotta flex items-center justify-center">
-                            <i data-lucide="arrow-up-right" class="w-5 h-5"></i>
-                        </div>
-                        <div>
-                            <h2 class="font-serif text-xl font-medium text-espresso">Issue a Book</h2>
-                            <p class="text-xs text-taupe">Assign an available volume to an eligible borrowing member.</p>
-                        </div>
-                    </div>
-
-                    <form onsubmit="handleIssueSubmit(event)" class="space-y-5 flex-1 flex flex-col justify-between">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+                <div class="bg-white border border-stoneborder rounded-3xl p-5 sm:p-7 shadow-soft flex flex-col">
+                    <h2 class="font-serif text-xl font-medium text-espresso pb-4 mb-5 border-b border-stoneborder/80">Borrow a Book</h2>
+                    <form onsubmit="handleIssueSubmit(event)" class="space-y-4 flex-1 flex flex-col justify-between">
                         <div class="space-y-4">
                             <div>
-                                <label class="block text-xs font-medium text-taupe uppercase tracking-wider mb-1.5">Select Available Book</label>
-                                <select id="circ-book-select" required class="w-full px-4 py-3 text-sm bg-alabaster border border-stoneborder rounded-2xl focus:outline-none focus:ring-2 focus:ring-terracotta/25 focus:border-terracotta"></select>
+                                <label class="block text-xs font-medium text-taupe uppercase tracking-wider mb-1.5">Available Book</label>
+                                <select id="circ-book-select" required class="w-full px-4 py-2.5 text-sm bg-alabaster border border-stoneborder rounded-2xl focus:outline-none focus:ring-2 focus:ring-terracotta/25"></select>
                             </div>
                             <div>
-                                <label class="block text-xs font-medium text-taupe uppercase tracking-wider mb-1.5">Select Member</label>
-                                <select id="circ-member-select" required class="w-full px-4 py-3 text-sm bg-alabaster border border-stoneborder rounded-2xl focus:outline-none focus:ring-2 focus:ring-terracotta/25 focus:border-terracotta"></select>
+                                <label class="block text-xs font-medium text-taupe uppercase tracking-wider mb-1.5">Member</label>
+                                <select id="circ-member-select" required class="w-full px-4 py-2.5 text-sm bg-alabaster border border-stoneborder rounded-2xl focus:outline-none focus:ring-2 focus:ring-terracotta/25"></select>
                             </div>
                         </div>
-
-                        <button type="submit" class="w-full mt-6 py-3.5 bg-espresso hover:bg-terracotta text-white text-sm font-medium rounded-2xl transition-colors shadow-sm inline-flex items-center justify-center gap-2">
-                            <i data-lucide="check" class="w-4 h-4"></i> Confirm Check-Out
-                        </button>
+                        <button type="submit" class="w-full mt-6 py-3 bg-espresso hover:bg-terracotta text-white text-sm font-medium rounded-2xl transition-colors">Confirm Borrow</button>
                     </form>
                 </div>
 
-                <div class="bg-white border border-stoneborder rounded-3xl p-6 sm:p-8 shadow-soft flex flex-col">
-                    <div class="flex items-center justify-between pb-5 mb-6 border-b border-stoneborder/80">
-                        <div class="flex items-center gap-3">
-                            <div class="w-10 h-10 rounded-2xl bg-sage-soft text-sage flex items-center justify-center">
-                                <i data-lucide="arrow-down-left" class="w-5 h-5"></i>
-                            </div>
-                            <div>
-                                <h2 class="font-serif text-xl font-medium text-espresso">Active Loans</h2>
-                                <p class="text-xs text-taupe">One-click return updates shelf availability and computes fines.</p>
-                            </div>
-                        </div>
+                <div class="bg-white border border-stoneborder rounded-3xl p-5 sm:p-7 shadow-soft flex flex-col">
+                    <div class="flex items-center justify-between pb-4 mb-5 border-b border-stoneborder/80">
+                        <h2 class="font-serif text-xl font-medium text-espresso">Active Loans</h2>
                         <span id="active-loans-badge" class="px-2.5 py-1 rounded-full bg-alabaster border border-stoneborder text-xs font-semibold text-espresso">0</span>
                     </div>
-                    <div id="active-loans-list" class="space-y-3 overflow-y-auto max-h-[380px] pr-1 flex-1"></div>
+                    <div id="active-loans-list" class="space-y-3 overflow-y-auto max-h-[400px] pr-1 flex-1"></div>
                 </div>
             </div>
         </section>
 
-        <!-- 4. MEMBERS DIRECTORY -->
-        <section id="view-members" class="view-panel hidden space-y-6">
+        <!-- 4. MEMBERS -->
+        <section id="view-members" class="view-panel hidden space-y-5">
             <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
                 <div>
-                    <h1 class="font-serif text-3xl sm:text-4xl font-medium text-espresso tracking-tight">Members Directory</h1>
-                    <p class="text-sm text-taupe mt-1">Students (borrowing enabled) and guests (read-only access).</p>
+                    <h1 class="font-serif text-2xl sm:text-3xl font-medium text-espresso tracking-tight">Members</h1>
+                    <p class="text-sm text-taupe mt-1">Student members (can borrow) and Guest members (read-only).</p>
                 </div>
-                <div class="flex items-center gap-2.5">
+                <div class="flex flex-wrap items-center gap-2.5">
                     <div class="relative w-full sm:w-64">
                         <i data-lucide="search" class="w-4 h-4 text-taupe absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-                        <input id="members-search" type="text" oninput="renderMembers()" placeholder="Filter members..." class="w-full pl-10 pr-4 py-2 text-sm bg-white border border-stoneborder rounded-full focus:outline-none focus:ring-2 focus:ring-terracotta/25 focus:border-terracotta shadow-soft">
+                        <input id="members-search" type="text" oninput="renderMembers()" placeholder="Filter members..." class="w-full pl-10 pr-4 py-2 text-sm bg-white border border-stoneborder rounded-full focus:outline-none focus:ring-2 focus:ring-terracotta/25 shadow-soft">
                     </div>
-                    <button onclick="openAddMemberDrawer()" class="inline-flex items-center gap-2 px-4 py-2 bg-terracotta hover:bg-terracotta-hover text-white text-sm font-medium rounded-full transition-colors shadow-sm whitespace-nowrap">
-                        <i data-lucide="user-plus" class="w-4 h-4"></i> Register
+                    <button onclick="openAddMemberDrawer()" class="inline-flex items-center gap-2 px-4 py-2 bg-terracotta hover:bg-terracotta-hover text-white text-sm font-medium rounded-full transition-colors whitespace-nowrap">
+                        <i data-lucide="user-plus" class="w-4 h-4"></i> Register Member
                     </button>
                 </div>
             </div>
-
-            <div id="members-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+            <div id="members-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
         </section>
-
     </main>
 
     <!-- BOOK DETAIL DRAWER -->
@@ -351,12 +274,10 @@
         <div onclick="closeBookDrawer()" class="drawer-backdrop absolute inset-0 bg-espresso/30 backdrop-blur-sm opacity-0"></div>
         <div class="drawer-panel absolute top-0 right-0 bottom-0 w-full max-w-md bg-alabaster border-l border-stoneborder shadow-2xl transform translate-x-full flex flex-col">
             <div class="px-6 py-4 bg-white border-b border-stoneborder flex items-center justify-between">
-                <span class="text-xs font-medium uppercase tracking-wider text-taupe">Volume Details</span>
-                <button onclick="closeBookDrawer()" class="w-8 h-8 rounded-full hover:bg-alabaster flex items-center justify-center text-taupe hover:text-espresso transition-colors">
-                    <i data-lucide="x" class="w-4 h-4"></i>
-                </button>
+                <span class="text-xs font-medium uppercase tracking-wider text-taupe">Book Details</span>
+                <button onclick="closeBookDrawer()" class="w-8 h-8 rounded-full hover:bg-alabaster flex items-center justify-center text-taupe hover:text-espresso"><i data-lucide="x" class="w-4 h-4"></i></button>
             </div>
-            <div id="book-drawer-content" class="flex-1 overflow-y-auto p-6 space-y-6"></div>
+            <div id="book-drawer-content" class="flex-1 overflow-y-auto p-6 space-y-5"></div>
             <div id="book-drawer-footer" class="p-5 bg-white border-t border-stoneborder flex gap-2.5"></div>
         </div>
     </div>
@@ -366,10 +287,8 @@
         <div onclick="closeAddBookDrawer()" class="drawer-backdrop absolute inset-0 bg-espresso/30 backdrop-blur-sm opacity-0"></div>
         <div class="drawer-panel absolute top-0 right-0 bottom-0 w-full max-w-md bg-white border-l border-stoneborder shadow-2xl transform translate-x-full flex flex-col">
             <div class="px-6 py-4 border-b border-stoneborder flex items-center justify-between">
-                <h3 class="font-serif text-xl font-medium text-espresso">Add New Title</h3>
-                <button onclick="closeAddBookDrawer()" class="w-8 h-8 rounded-full hover:bg-alabaster flex items-center justify-center text-taupe hover:text-espresso transition-colors">
-                    <i data-lucide="x" class="w-4 h-4"></i>
-                </button>
+                <h3 class="font-serif text-xl font-medium text-espresso">Add Book</h3>
+                <button onclick="closeAddBookDrawer()" class="w-8 h-8 rounded-full hover:bg-alabaster flex items-center justify-center text-taupe hover:text-espresso"><i data-lucide="x" class="w-4 h-4"></i></button>
             </div>
             <form onsubmit="handleAddBook(event)" class="flex-1 overflow-y-auto p-6 space-y-4 flex flex-col justify-between">
                 <div class="space-y-4">
@@ -387,8 +306,8 @@
                     </div>
                 </div>
                 <div class="pt-4 border-t border-stoneborder flex items-center gap-2.5">
-                    <button type="button" onclick="closeAddBookDrawer()" class="flex-1 py-3 rounded-2xl border border-stoneborder text-sm font-medium text-taupe hover:bg-alabaster transition-colors">Cancel</button>
-                    <button type="submit" class="flex-1 py-3 rounded-2xl bg-terracotta hover:bg-terracotta-hover text-white text-sm font-medium transition-colors shadow-sm">Save Volume</button>
+                    <button type="button" onclick="closeAddBookDrawer()" class="flex-1 py-2.5 rounded-2xl border border-stoneborder text-sm font-medium text-taupe hover:bg-alabaster">Cancel</button>
+                    <button type="submit" class="flex-1 py-2.5 rounded-2xl bg-terracotta hover:bg-terracotta-hover text-white text-sm font-medium">Save Book</button>
                 </div>
             </form>
         </div>
@@ -400,9 +319,7 @@
         <div class="drawer-panel absolute top-0 right-0 bottom-0 w-full max-w-md bg-white border-l border-stoneborder shadow-2xl transform translate-x-full flex flex-col">
             <div class="px-6 py-4 border-b border-stoneborder flex items-center justify-between">
                 <h3 class="font-serif text-xl font-medium text-espresso">Register Member</h3>
-                <button onclick="closeAddMemberDrawer()" class="w-8 h-8 rounded-full hover:bg-alabaster flex items-center justify-center text-taupe hover:text-espresso transition-colors">
-                    <i data-lucide="x" class="w-4 h-4"></i>
-                </button>
+                <button onclick="closeAddMemberDrawer()" class="w-8 h-8 rounded-full hover:bg-alabaster flex items-center justify-center text-taupe hover:text-espresso"><i data-lucide="x" class="w-4 h-4"></i></button>
             </div>
             <form onsubmit="handleAddMember(event)" class="flex-1 overflow-y-auto p-6 space-y-4 flex flex-col justify-between">
                 <div class="space-y-4">
@@ -427,14 +344,14 @@
                     </div>
                 </div>
                 <div class="pt-4 border-t border-stoneborder flex items-center gap-2.5">
-                    <button type="button" onclick="closeAddMemberDrawer()" class="flex-1 py-3 rounded-2xl border border-stoneborder text-sm font-medium text-taupe hover:bg-alabaster transition-colors">Cancel</button>
-                    <button type="submit" class="flex-1 py-3 rounded-2xl bg-terracotta hover:bg-terracotta-hover text-white text-sm font-medium transition-colors shadow-sm">Register</button>
+                    <button type="button" onclick="closeAddMemberDrawer()" class="flex-1 py-2.5 rounded-2xl border border-stoneborder text-sm font-medium text-taupe hover:bg-alabaster">Cancel</button>
+                    <button type="submit" class="flex-1 py-2.5 rounded-2xl bg-terracotta hover:bg-terracotta-hover text-white text-sm font-medium">Register</button>
                 </div>
             </form>
         </div>
     </div>
 
-    <div id="toast-container" class="fixed bottom-6 right-6 z-50 flex flex-col gap-2 pointer-events-none"></div>
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none max-w-[90vw]"></div>
 
     <script>
         const GRADIENTS = [
@@ -445,16 +362,7 @@
             'from-stone-700 via-stone-800 to-neutral-950',
             'from-slate-700 via-blue-900 to-stone-950'
         ];
-
-        const state = {
-            activeTab: 'overview',
-            catalogMode: 'grid',
-            statusFilter: 'All',
-            selectedIsbn: null,
-            books: [],
-            members: [],
-            loans: []
-        };
+        const state = { activeTab: 'overview', catalogMode: 'grid', statusFilter: 'All', books: [], members: [], loans: [] };
 
         document.addEventListener('DOMContentLoaded', () => {
             document.getElementById('today-date').textContent = new Date().toLocaleDateString('en-US', {
@@ -464,10 +372,7 @@
         });
 
         async function api(url, options = {}) {
-            const res = await fetch(url, {
-                headers: { 'Content-Type': 'application/json' },
-                ...options
-            });
+            const res = await fetch(url, { headers: { 'Content-Type': 'application/json' }, ...options });
             const data = await res.json();
             if (!res.ok) throw new Error(data.error || 'Request failed');
             return data;
@@ -475,11 +380,7 @@
 
         async function loadAll(notify) {
             try {
-                const [books, members, loans] = await Promise.all([
-                    api('/api/books'),
-                    api('/api/members'),
-                    api('/api/loans')
-                ]);
+                const [books, members, loans] = await Promise.all([api('/api/books'), api('/api/members'), api('/api/loans')]);
                 state.books = books.map((b, i) => ({ ...b, gradient: GRADIENTS[i % GRADIENTS.length] }));
                 state.members = members;
                 state.loans = loans;
@@ -491,13 +392,8 @@
         }
 
         function renderAll() {
-            renderKPIs();
-            renderTrendingShelf();
-            renderActivityFeed();
-            renderStatusChips();
-            renderCatalog();
-            renderCirculation();
-            renderMembers();
+            renderKPIs(); renderTrendingShelf(); renderActivityFeed();
+            renderStatusChips(); renderCatalog(); renderCirculation(); renderMembers();
             lucide.createIcons();
         }
 
@@ -522,116 +418,84 @@
             lucide.createIcons();
         }
 
-        function activeLoans() {
-            return state.loans.filter(l => !l.returnDate);
-        }
-
-        function todayIso() {
-            return new Date().toISOString().split('T')[0];
-        }
-
+        function activeLoans() { return state.loans.filter(l => !l.returnDate); }
+        function todayIso() { return new Date().toISOString().split('T')[0]; }
         function bookStatus(book) {
             if (book.available) return 'Available';
             const loan = activeLoans().find(l => l.isbn === book.isbn);
-            if (loan && loan.dueDate < todayIso()) return 'Overdue';
-            return 'Borrowed';
+            return (loan && loan.dueDate < todayIso()) ? 'Overdue' : 'Borrowed';
         }
 
         function statusBadge(status) {
-            if (status === 'Available') {
-                return `<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-sage-soft text-sage border border-green-200/70"><span class="w-1.5 h-1.5 rounded-full bg-sage"></span>Available</span>`;
-            }
-            if (status === 'Overdue') {
-                return `<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-terracotta-soft text-terracotta border border-orange-200"><span class="w-1.5 h-1.5 rounded-full bg-terracotta"></span>Overdue</span>`;
-            }
+            if (status === 'Available') return `<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-sage-soft text-sage border border-green-200/70"><span class="w-1.5 h-1.5 rounded-full bg-sage"></span>Available</span>`;
+            if (status === 'Overdue') return `<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-terracotta-soft text-terracotta border border-orange-200"><span class="w-1.5 h-1.5 rounded-full bg-terracotta"></span>Overdue</span>`;
             return `<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-slatebook-soft text-slatebook border border-sky-200/70"><span class="w-1.5 h-1.5 rounded-full bg-slatebook"></span>Borrowed</span>`;
         }
 
         function bookCoverMarkup(book, compact = false) {
             return `
-                <div class="book-spine relative aspect-[2/3] w-full rounded-r-xl rounded-l-sm bg-gradient-to-br ${book.gradient} shadow-book p-4 flex flex-col justify-between text-white overflow-hidden select-none transition-transform duration-300 group-hover:-translate-y-1.5 group-hover:scale-[1.015]">
-                    <div class="pl-2 flex items-center justify-between">
-                        <span class="text-[9px] uppercase tracking-[0.16em] text-white/75 font-medium">${escHtml(book.isbn)}</span>
-                    </div>
+                <div class="book-spine relative aspect-[2/3] w-full rounded-r-xl rounded-l-sm bg-gradient-to-br ${book.gradient} shadow-book p-3.5 sm:p-4 flex flex-col justify-between text-white overflow-hidden select-none">
+                    <div class="pl-2"><span class="text-[9px] uppercase tracking-[0.14em] text-white/75 font-medium">${escHtml(book.isbn)}</span></div>
                     <div class="pl-2">
-                        <h4 class="font-serif ${compact ? 'text-base leading-tight' : 'text-lg leading-snug'} font-medium text-white line-clamp-3">${escHtml(book.title)}</h4>
-                        <p class="text-[11px] text-white/75 mt-1.5 truncate">${escHtml(book.author)}</p>
+                        <h4 class="font-serif ${compact ? 'text-sm sm:text-base leading-tight' : 'text-base sm:text-lg leading-snug'} font-medium text-white line-clamp-3">${escHtml(book.title)}</h4>
+                        <p class="text-[11px] text-white/75 mt-1 truncate">${escHtml(book.author)}</p>
                     </div>
-                </div>
-            `;
+                </div>`;
         }
 
         function renderKPIs() {
             const total = state.books.length;
             const available = state.books.filter(b => b.available).length;
             const active = activeLoans();
-            const today = todayIso();
-            const dueToday = active.filter(l => l.dueDate === today).length;
-            const overdue = active.filter(l => l.dueDate < today).length;
-
+            const overdue = active.filter(l => l.dueDate < todayIso()).length;
             document.getElementById('kpi-total').textContent = total;
-            document.getElementById('kpi-members-sub').textContent = `${state.members.length} registered members`;
+            document.getElementById('kpi-available').textContent = available;
             document.getElementById('kpi-active').textContent = active.length;
-            document.getElementById('kpi-due-today').textContent = dueToday;
             document.getElementById('kpi-overdue').textContent = overdue;
-
-            const pct = total ? Math.round((available / total) * 100) : 0;
-            const circumference = 201;
-            document.getElementById('capacity-ring').style.strokeDashoffset = circumference - (circumference * pct) / 100;
-            document.getElementById('capacity-pct').textContent = `${pct}%`;
-            document.getElementById('capacity-sub').textContent = `${available} of ${total} titles available on shelf.`;
+            document.getElementById('kpi-members').textContent = `${state.members.length} members`;
         }
 
         function renderTrendingShelf() {
             const shelf = document.getElementById('trending-shelf');
             const featured = state.books.slice(0, 4);
             if (!featured.length) {
-                shelf.innerHTML = '<p class="col-span-4 text-sm text-taupe py-6 text-center">No books in catalog yet. Click "Add Title" to begin.</p>';
+                shelf.innerHTML = '<p class="col-span-full text-sm text-taupe py-6 text-center">No books yet. Click "Add Book" to begin.</p>';
                 return;
             }
             shelf.innerHTML = featured.map(book => `
                 <div onclick="openBookDrawer('${escAttr(book.isbn)}')" class="group cursor-pointer flex flex-col">
                     ${bookCoverMarkup(book, true)}
-                    <div class="mt-3 flex items-center justify-between gap-2">
-                        <span class="text-[11px] font-medium text-taupe truncate">${escHtml(book.isbn)}</span>
+                    <div class="mt-2.5 flex items-center justify-between gap-1.5">
+                        <span class="text-[11px] font-mono text-taupe truncate">${escHtml(book.isbn)}</span>
                         ${statusBadge(bookStatus(book))}
                     </div>
-                </div>
-            `).join('');
+                </div>`).join('');
         }
 
         function renderActivityFeed() {
             const feed = document.getElementById('activity-feed');
-            const recent = [...state.loans].reverse().slice(0, 4);
-            if (!recent.length) {
-                feed.innerHTML = '<p class="text-xs text-taupe">No loan activity recorded yet.</p>';
-                return;
-            }
+            const recent = [...state.loans].reverse().slice(0, 5);
+            if (!recent.length) { feed.innerHTML = '<p class="text-xs text-taupe">No loan activity recorded yet.</p>'; return; }
             feed.innerHTML = recent.map(loan => {
                 const isReturn = Boolean(loan.returnDate);
-                const icon = isReturn ? 'arrow-down-left' : 'arrow-up-right';
-                const color = isReturn ? 'bg-sage-soft text-sage' : 'bg-terracotta-soft text-terracotta';
                 return `
                     <div class="flex items-start gap-3">
-                        <div class="w-7 h-7 rounded-full ${color} flex items-center justify-center shrink-0 mt-0.5">
-                            <i data-lucide="${icon}" class="w-3.5 h-3.5"></i>
+                        <div class="w-7 h-7 rounded-full ${isReturn ? 'bg-sage-soft text-sage' : 'bg-terracotta-soft text-terracotta'} flex items-center justify-center shrink-0 mt-0.5">
+                            <i data-lucide="${isReturn ? 'arrow-down-left' : 'arrow-up-right'}" class="w-3.5 h-3.5"></i>
                         </div>
                         <div class="min-w-0 flex-1">
                             <p class="text-xs text-espresso leading-relaxed"><strong>${escHtml(loan.memberName)}</strong> ${isReturn ? 'returned' : 'borrowed'} <em>${escHtml(loan.bookTitle)}</em></p>
                             <p class="text-[11px] text-taupe">${isReturn ? 'Returned ' + loan.returnDate : 'Due ' + loan.dueDate}</p>
                         </div>
-                    </div>
-                `;
+                    </div>`;
             }).join('');
         }
 
         function renderStatusChips() {
-            const container = document.getElementById('status-chips');
             const filters = ['All', 'Available', 'Borrowed', 'Overdue'];
-            container.innerHTML = filters.map(f => {
-                const active = state.statusFilter === f;
-                return `<button onclick="setStatusFilter('${f}')" class="px-3.5 py-1.5 rounded-full text-xs font-medium transition-all ${active ? 'bg-espresso text-white shadow-sm' : 'bg-alabaster text-taupe hover:text-espresso border border-stoneborder'}">${f}</button>`;
-            }).join('');
+            document.getElementById('status-chips').innerHTML = filters.map(f =>
+                `<button onclick="setStatusFilter('${f}')" class="px-3.5 py-1.5 rounded-full text-xs font-medium transition-all ${state.statusFilter === f ? 'bg-espresso text-white' : 'bg-alabaster text-taupe hover:text-espresso border border-stoneborder'}">${f}</button>`
+            ).join('');
         }
 
         function setStatusFilter(f) { state.statusFilter = f; renderStatusChips(); renderCatalog(); }
@@ -653,124 +517,88 @@
             }
         }
 
-        function getFilteredBooks() {
-            const q = (document.getElementById('catalog-search')?.value || '').toLowerCase().trim();
-            return state.books.filter(b => {
-                const st = bookStatus(b);
-                const matchStatus = state.statusFilter === 'All' || st === state.statusFilter;
-                const matchQ = !q || b.title.toLowerCase().includes(q) || b.author.toLowerCase().includes(q) || b.isbn.toLowerCase().includes(q);
-                return matchStatus && matchQ;
-            });
-        }
-
         function renderCatalog() {
-            const books = getFilteredBooks();
+            const q = (document.getElementById('catalog-search')?.value || '').toLowerCase().trim();
+            const books = state.books.filter(b =>
+                (state.statusFilter === 'All' || bookStatus(b) === state.statusFilter) &&
+                (!q || b.title.toLowerCase().includes(q) || b.author.toLowerCase().includes(q) || b.isbn.toLowerCase().includes(q))
+            );
             const grid = document.getElementById('catalog-grid');
             const tbody = document.getElementById('catalog-tbody');
-
             if (!books.length) {
-                grid.innerHTML = `<div class="col-span-full bg-white border border-stoneborder rounded-3xl p-12 text-center"><p class="font-serif text-xl text-espresso">No matching volumes found</p></div>`;
-                tbody.innerHTML = `<tr><td colspan="4" class="px-6 py-10 text-center text-taupe">No matching volumes found.</td></tr>`;
+                grid.innerHTML = `<div class="col-span-full bg-white border border-stoneborder rounded-3xl p-10 text-center text-taupe">No matching books found.</div>`;
+                tbody.innerHTML = `<tr><td colspan="4" class="px-5 py-8 text-center text-taupe">No matching books found.</td></tr>`;
                 return;
             }
-
             grid.innerHTML = books.map(book => `
                 <div onclick="openBookDrawer('${escAttr(book.isbn)}')" class="group cursor-pointer bg-white border border-stoneborder rounded-3xl p-4 shadow-soft bento-card flex flex-col">
                     ${bookCoverMarkup(book)}
-                    <div class="mt-3.5 pt-2.5 border-t border-stoneborder/60 flex items-center justify-between gap-2">
+                    <div class="mt-3 pt-2.5 border-t border-stoneborder/60 flex items-center justify-between gap-2">
                         <span class="text-[11px] font-mono text-taupe truncate">${escHtml(book.isbn)}</span>
                         ${statusBadge(bookStatus(book))}
                     </div>
-                </div>
-            `).join('');
-
+                </div>`).join('');
             tbody.innerHTML = books.map(book => `
                 <tr class="hover:bg-alabaster/70 transition-colors">
-                    <td class="px-6 py-4">
-                        <p class="font-serif text-base font-medium text-espresso">${escHtml(book.title)}</p>
-                        <p class="text-xs text-taupe">${escHtml(book.author)}</p>
-                    </td>
-                    <td class="px-6 py-4 text-xs font-mono text-taupe">${escHtml(book.isbn)}</td>
-                    <td class="px-6 py-4">${statusBadge(bookStatus(book))}</td>
-                    <td class="px-6 py-4 text-right">
-                        <button onclick="openBookDrawer('${escAttr(book.isbn)}')" class="px-3 py-1.5 rounded-full text-xs font-medium border border-stoneborder hover:bg-espresso hover:text-white transition-colors">Inspect</button>
-                    </td>
-                </tr>
-            `).join('');
+                    <td class="px-5 py-3.5"><p class="font-serif text-base font-medium text-espresso">${escHtml(book.title)}</p><p class="text-xs text-taupe">${escHtml(book.author)}</p></td>
+                    <td class="px-5 py-3.5 text-xs font-mono text-taupe">${escHtml(book.isbn)}</td>
+                    <td class="px-5 py-3.5">${statusBadge(bookStatus(book))}</td>
+                    <td class="px-5 py-3.5 text-right"><button onclick="openBookDrawer('${escAttr(book.isbn)}')" class="px-3 py-1.5 rounded-full text-xs font-medium border border-stoneborder hover:bg-espresso hover:text-white transition-colors">Inspect</button></td>
+                </tr>`).join('');
             lucide.createIcons();
         }
 
         function renderCirculation() {
-            const bookSelect = document.getElementById('circ-book-select');
             const avail = state.books.filter(b => b.available);
-            bookSelect.innerHTML = avail.length
+            document.getElementById('circ-book-select').innerHTML = avail.length
                 ? avail.map(b => `<option value="${escAttr(b.isbn)}">${escHtml(b.title)} — ${escHtml(b.author)} (${escHtml(b.isbn)})</option>`).join('')
                 : '<option value="">No available books</option>';
-
-            const memberSelect = document.getElementById('circ-member-select');
-            memberSelect.innerHTML = state.members.map(m =>
+            document.getElementById('circ-member-select').innerHTML = state.members.map(m =>
                 `<option value="${escAttr(m.memberId)}">${escHtml(m.name)} (${escHtml(m.memberType)}${m.canBorrow ? '' : ' - Read Only'})</option>`
             ).join('');
 
             const active = activeLoans();
             document.getElementById('active-loans-badge').textContent = active.length;
             const list = document.getElementById('active-loans-list');
-
-            if (!active.length) {
-                list.innerHTML = `<div class="h-full flex flex-col items-center justify-center text-center py-10 text-taupe"><p class="font-serif text-lg text-espresso">All volumes are on shelf</p></div>`;
-                return;
-            }
-
+            if (!active.length) { list.innerHTML = `<div class="py-10 text-center text-taupe text-sm">All books are currently on shelf.</div>`; return; }
             list.innerHTML = active.map(loan => `
-                <div class="p-4 rounded-2xl bg-alabaster border border-stoneborder flex items-center justify-between gap-3">
+                <div class="p-4 rounded-2xl bg-alabaster border border-stoneborder flex flex-wrap sm:flex-nowrap items-center justify-between gap-3">
                     <div class="min-w-0">
                         <div class="flex items-center gap-2 flex-wrap">
                             <p class="font-serif text-base font-medium text-espresso truncate">${escHtml(loan.bookTitle)}</p>
                             ${loan.dueDate < todayIso() ? statusBadge('Overdue') : statusBadge('Borrowed')}
                         </div>
-                        <p class="text-xs text-taupe mt-0.5">
-                            Held by <span class="font-medium text-espresso">${escHtml(loan.memberName)}</span> &bull; Due ${escHtml(loan.dueDate)}
-                            ${loan.fine > 0 ? `<span class="text-terracotta font-semibold"> &bull; Fine: Rs. ${loan.fine.toFixed(2)}</span>` : ''}
-                        </p>
+                        <p class="text-xs text-taupe mt-0.5">Held by <span class="font-medium text-espresso">${escHtml(loan.memberName)}</span> &bull; Due ${escHtml(loan.dueDate)}${loan.fine > 0 ? `<span class="text-terracotta font-semibold"> &bull; Fine: Rs. ${loan.fine.toFixed(2)}</span>` : ''}</p>
                     </div>
-                    <button onclick="returnLoan('${escAttr(loan.memberId)}','${escAttr(loan.isbn)}')" class="shrink-0 px-3.5 py-2 rounded-xl bg-white hover:bg-sage hover:text-white text-espresso border border-stoneborder text-xs font-medium transition-colors shadow-sm">
-                        Check In
-                    </button>
-                </div>
-            `).join('');
+                    <button onclick="returnLoan('${escAttr(loan.memberId)}','${escAttr(loan.isbn)}')" class="shrink-0 px-3.5 py-2 rounded-xl bg-white hover:bg-sage hover:text-white text-espresso border border-stoneborder text-xs font-medium transition-colors">Return</button>
+                </div>`).join('');
         }
 
         function renderMembers() {
             const q = (document.getElementById('members-search')?.value || '').toLowerCase().trim();
-            const list = state.members.filter(m =>
-                !q || m.name.toLowerCase().includes(q) || m.memberId.toLowerCase().includes(q) || m.memberType.toLowerCase().includes(q)
-            );
+            const list = state.members.filter(m => !q || m.name.toLowerCase().includes(q) || m.memberId.toLowerCase().includes(q) || m.memberType.toLowerCase().includes(q));
             const grid = document.getElementById('members-grid');
-            if (!list.length) {
-                grid.innerHTML = '<p class="col-span-full text-sm text-taupe py-8 text-center">No matching members found.</p>';
-                return;
-            }
+            if (!list.length) { grid.innerHTML = '<p class="col-span-full text-sm text-taupe py-8 text-center">No matching members found.</p>'; return; }
             grid.innerHTML = list.map(m => {
                 const loans = activeLoans().filter(l => l.memberId === m.memberId);
                 const initials = m.name.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
                 return `
-                    <div class="bg-white border border-stoneborder rounded-3xl p-6 shadow-soft bento-card flex flex-col justify-between gap-5">
+                    <div class="bg-white border border-stoneborder rounded-3xl p-5 shadow-soft bento-card flex flex-col justify-between gap-4">
                         <div class="flex items-start justify-between gap-3">
-                            <div class="flex items-center gap-3.5">
-                                <div class="w-11 h-11 rounded-full bg-espresso text-alabaster flex items-center justify-center font-serif text-base font-medium">${escHtml(initials)}</div>
-                                <div>
-                                    <h3 class="font-serif text-lg font-medium text-espresso">${escHtml(m.name)}</h3>
-                                    <p class="text-xs text-taupe font-mono">${escHtml(m.memberId)} &bull; ${escHtml(m.memberType)}</p>
+                            <div class="flex items-center gap-3 min-w-0">
+                                <div class="w-10 h-10 rounded-full bg-espresso text-alabaster flex items-center justify-center font-serif text-sm font-medium shrink-0">${escHtml(initials)}</div>
+                                <div class="min-w-0">
+                                    <h3 class="font-serif text-lg font-medium text-espresso truncate">${escHtml(m.name)}</h3>
+                                    <p class="text-xs text-taupe font-mono truncate">${escHtml(m.memberId)} &bull; ${escHtml(m.memberType)}</p>
                                 </div>
                             </div>
-                            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-medium ${m.canBorrow ? 'bg-sage-soft text-sage' : 'bg-stone-100 text-taupe'}">${m.canBorrow ? 'Borrowing' : 'Read-Only'}</span>
+                            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-medium shrink-0 ${m.canBorrow ? 'bg-sage-soft text-sage' : 'bg-stone-100 text-taupe'}">${m.canBorrow ? 'Borrowing' : 'Read-Only'}</span>
                         </div>
-                        <div class="pt-4 border-t border-stoneborder/70 flex items-center justify-between text-xs">
-                            <span class="text-taupe truncate max-w-[190px]">${escHtml(m.email)}</span>
-                            <span class="font-medium text-espresso">${loans.length} active ${loans.length === 1 ? 'loan' : 'loans'}</span>
+                        <div class="pt-3 border-t border-stoneborder/70 flex items-center justify-between gap-2 text-xs">
+                            <span class="text-taupe truncate">${escHtml(m.email)}</span>
+                            <span class="font-medium text-espresso shrink-0">${loans.length} active</span>
                         </div>
-                    </div>
-                `;
+                    </div>`;
             }).join('');
         }
 
@@ -780,7 +608,7 @@
             if (!q) return;
             const match = state.books.find(b => b.isbn.toLowerCase().includes(q) || b.title.toLowerCase().includes(q));
             if (match) openBookDrawer(match.isbn);
-            else { switchTab('catalog'); document.getElementById('catalog-search').value = q; renderCatalog(); showToast('Filtered catalog for "' + q + '"'); }
+            else { switchTab('catalog'); document.getElementById('catalog-search').value = q; renderCatalog(); }
         }
 
         async function handleIssueSubmit(e) {
@@ -791,20 +619,15 @@
                 const res = await api('/api/loans/borrow', { method: 'POST', body: JSON.stringify({ memberId, isbn }) });
                 showToast(res.message + ' (Due ' + res.dueDate + ')');
                 await loadAll(false);
-            } catch (err) {
-                showToast(err.message, true);
-            }
+            } catch (err) { showToast(err.message, true); }
         }
 
         async function returnLoan(memberId, isbn) {
             try {
                 const res = await api('/api/loans/return', { method: 'POST', body: JSON.stringify({ memberId, isbn }) });
-                const fineNote = res.fine > 0 ? ` — Fine: Rs. ${res.fine.toFixed(2)}` : '';
-                showToast(res.message + fineNote);
+                showToast(res.message + (res.fine > 0 ? ` — Fine: Rs. ${res.fine.toFixed(2)}` : ''));
                 await loadAll(false);
-            } catch (err) {
-                showToast(err.message, true);
-            }
+            } catch (err) { showToast(err.message, true); }
         }
 
         async function handleAddBook(e) {
@@ -814,13 +637,9 @@
             const author = document.getElementById('add-author').value.trim();
             try {
                 await api('/api/books', { method: 'POST', body: JSON.stringify({ isbn, title, author }) });
-                e.target.reset();
-                closeAddBookDrawer();
-                showToast('Added "' + title + '" to catalog.');
+                e.target.reset(); closeAddBookDrawer(); showToast('Added "' + title + '".');
                 await loadAll(false);
-            } catch (err) {
-                showToast(err.message, true);
-            }
+            } catch (err) { showToast(err.message, true); }
         }
 
         async function handleAddMember(e) {
@@ -831,49 +650,39 @@
             const memberType = document.getElementById('mem-type').value;
             try {
                 await api('/api/members', { method: 'POST', body: JSON.stringify({ memberId, name, email, memberType }) });
-                e.target.reset();
-                closeAddMemberDrawer();
-                showToast('Registered ' + name + ' (' + memberType + ').');
+                e.target.reset(); closeAddMemberDrawer(); showToast('Registered ' + name + '.');
                 await loadAll(false);
-            } catch (err) {
-                showToast(err.message, true);
-            }
+            } catch (err) { showToast(err.message, true); }
         }
 
         async function removeBook(isbn) {
             try {
                 await api('/api/books?isbn=' + encodeURIComponent(isbn), { method: 'DELETE' });
-                closeBookDrawer();
-                showToast('Book removed from catalog.');
-                await loadAll(false);
-            } catch (err) {
-                showToast(err.message, true);
-            }
+                closeBookDrawer(); showToast('Book removed.'); await loadAll(false);
+            } catch (err) { showToast(err.message, true); }
         }
 
         function openBookDrawer(isbn) {
             const book = state.books.find(b => b.isbn === isbn);
             if (!book) return;
             const loan = activeLoans().find(l => l.isbn === isbn);
-            const st = bookStatus(book);
             document.getElementById('book-drawer-content').innerHTML = `
-                <div class="w-44 mx-auto">${bookCoverMarkup(book)}</div>
-                <div class="text-center space-y-1.5">
-                    ${statusBadge(st)}
+                <div class="w-40 mx-auto">${bookCoverMarkup(book)}</div>
+                <div class="text-center space-y-1">
+                    ${statusBadge(bookStatus(book))}
                     <h2 class="font-serif text-2xl font-medium text-espresso pt-1">${escHtml(book.title)}</h2>
                     <p class="text-sm text-taupe">by ${escHtml(book.author)}</p>
                 </div>
-                <div class="bg-white border border-stoneborder rounded-2xl p-4 grid grid-cols-2 gap-4 text-xs">
+                <div class="bg-white border border-stoneborder rounded-2xl p-4 grid grid-cols-2 gap-3 text-xs">
                     <div><p class="text-taupe">ISBN</p><p class="font-mono font-medium text-espresso mt-0.5">${escHtml(book.isbn)}</p></div>
-                    <div><p class="text-taupe">Availability</p><p class="font-medium text-espresso mt-0.5">${book.available ? 'On Shelf' : 'Checked Out'}</p></div>
+                    <div><p class="text-taupe">Status</p><p class="font-medium text-espresso mt-0.5">${book.available ? 'Available' : 'Checked Out'}</p></div>
                     ${loan ? `<div><p class="text-taupe">Borrower</p><p class="font-medium text-espresso mt-0.5">${escHtml(loan.memberName)}</p></div>
                              <div><p class="text-taupe">Due Date</p><p class="font-medium text-terracotta mt-0.5">${escHtml(loan.dueDate)}</p></div>` : ''}
-                </div>
-            `;
+                </div>`;
             document.getElementById('book-drawer-footer').innerHTML = book.available
-                ? `<button onclick="closeBookDrawer(); switchTab('circulation');" class="flex-1 py-3 rounded-2xl bg-terracotta hover:bg-terracotta-hover text-white text-sm font-medium transition-colors">Issue Volume</button>
-                   <button onclick="removeBook('${escAttr(book.isbn)}')" class="px-4 py-3 rounded-2xl border border-stoneborder text-sm font-medium text-taupe hover:text-terracotta transition-colors">Remove</button>`
-                : `<button onclick="returnLoan('${escAttr(loan.memberId)}','${escAttr(book.isbn)}'); closeBookDrawer();" class="flex-1 py-3 rounded-2xl bg-sage hover:bg-green-800 text-white text-sm font-medium transition-colors">Check In Book</button>`;
+                ? `<button onclick="closeBookDrawer(); switchTab('circulation');" class="flex-1 py-2.5 rounded-2xl bg-terracotta hover:bg-terracotta-hover text-white text-sm font-medium">Borrow</button>
+                   <button onclick="removeBook('${escAttr(book.isbn)}')" class="px-4 py-2.5 rounded-2xl border border-stoneborder text-sm font-medium text-taupe hover:text-terracotta">Remove</button>`
+                : `<button onclick="returnLoan('${escAttr(loan.memberId)}','${escAttr(book.isbn)}'); closeBookDrawer();" class="flex-1 py-2.5 rounded-2xl bg-sage hover:bg-green-800 text-white text-sm font-medium">Return Book</button>`;
             openDrawer('book-drawer');
         }
 
@@ -892,7 +701,6 @@
             });
             lucide.createIcons();
         }
-
         function closeDrawer(id) {
             const el = document.getElementById(id);
             el.querySelector('.drawer-backdrop').classList.add('opacity-0');
@@ -903,20 +711,15 @@
         function showToast(msg, isError = false) {
             const container = document.getElementById('toast-container');
             const toast = document.createElement('div');
-            toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-2xl ${isError ? 'bg-terracotta' : 'bg-espresso'} text-white text-xs sm:text-sm font-medium shadow-lift transition-all duration-300 translate-y-3 opacity-0`;
+            toast.className = `pointer-events-auto flex items-center gap-2 px-4 py-3 rounded-2xl ${isError ? 'bg-terracotta' : 'bg-espresso'} text-white text-xs sm:text-sm font-medium shadow-lift transition-all duration-300 translate-y-3 opacity-0`;
             toast.innerHTML = `<i data-lucide="${isError ? 'alert-circle' : 'check-circle-2'}" class="w-4 h-4 shrink-0"></i><span>${escHtml(msg)}</span>`;
             container.appendChild(toast);
             lucide.createIcons();
             requestAnimationFrame(() => toast.classList.remove('translate-y-3', 'opacity-0'));
-            setTimeout(() => {
-                toast.classList.add('translate-y-3', 'opacity-0');
-                setTimeout(() => toast.remove(), 300);
-            }, 3200);
+            setTimeout(() => { toast.classList.add('translate-y-3', 'opacity-0'); setTimeout(() => toast.remove(), 300); }, 3000);
         }
 
-        function escHtml(s) {
-            return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-        }
+        function escHtml(s) { return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
         function escAttr(s) { return String(s ?? '').replace(/'/g, "\\'"); }
     </script>
 </body>

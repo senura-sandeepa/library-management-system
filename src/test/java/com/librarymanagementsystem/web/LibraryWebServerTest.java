@@ -135,13 +135,13 @@ class LibraryWebServerTest {
     }
 
     @Test
-    void servesEditorialHtmlAtRoot() throws Exception {
+    void servesLibraryUiHtmlAtRoot() throws Exception {
         HttpResponse<String> res = client.send(
                 HttpRequest.newBuilder(URI.create(baseUrl + "/")).GET().build(),
                 HttpResponse.BodyHandlers.ofString());
 
         assertEquals(200, res.statusCode());
-        assertTrue(res.body().contains("Aurelia"));
+        assertTrue(res.body().contains("Library Management System"));
     }
 
     @Test
