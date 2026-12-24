@@ -16,6 +16,14 @@ public class DatabaseConnection implements ConnectionProvider {
     private static final String USER = resolve("DB_USERNAME", "db.username", null);
     private static final String PASSWORD = resolve("DB_PASSWORD", "db.password", null);
 
+    static {
+        try {
+            Class.forName("com.mysql.cj.jdbc.Driver");
+        } catch (ClassNotFoundException ignored) {
+            // Fall back to DriverManager service discovery if driver class is absent
+        }
+    }
+
     private static Properties loadProperties() {
         Properties props = new Properties();
         loadFromClasspath(props, "application.properties");
