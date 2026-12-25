@@ -117,7 +117,14 @@ class LibraryWebServerTest {
         LoanRulesProvider rules = LoanRulesRegistry.defaults();
         LoanService loanService = new LoanService(
                 memberStore, inventory, new MemberValidator(), loanStore, FIXED_CLOCK, rules);
-        NotificationService notifications = (member, book) -> {
+        NotificationService notifications = new NotificationService() {
+            @Override
+            public void sendBorrowNotification(Member member, Book book) {
+            }
+
+            @Override
+            public void sendReturnNotification(Member member, Book book) {
+            }
         };
 
         server = new LibraryWebServer(
