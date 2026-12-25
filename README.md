@@ -38,5 +38,5 @@ All five SOLID refactoring stages are documented in [docs/README.md](docs/README
 - **3.1 SRP (`LMS-EP2-01`)**: [docs/srp/README.md](docs/srp/README.md)
 - **3.2 OCP (`LMS-EP2-02`)**: [docs/ocp/README.md](docs/ocp/README.md)
 - **3.3 LSP (`LMS-EP2-03`)**: [docs/lsp/Section_3.3_LSP.md](docs/lsp/Section_3.3_LSP.md)
-- **3.4 ISP (`LMS-EP2-04`)**: [docs/Section_3.4_ISP.md](docs/Section_3.4_ISP.md)
+- **3.4 ISP (`LMS-EP2-04`)**: [docs/isp/Section_3.4_ISP.md](docs/isp/Section_3.4_ISP.md)
 - **3.5 DIP (`LMS-EP2-05`)**: [docs/dip/README.md](docs/dip/README.md)
