@@ -5,7 +5,6 @@ import com.librarymanagementsystem.model.GuestMember;
 import com.librarymanagementsystem.model.Loan;
 import com.librarymanagementsystem.model.Member;
 import com.librarymanagementsystem.model.StudentMember;
-import com.librarymanagementsystem.repository.DataAccessException;
 import com.librarymanagementsystem.repository.MemberStore;
 import com.librarymanagementsystem.service.BookInventoryService;
 import com.librarymanagementsystem.service.FineCalculator;
@@ -146,7 +145,7 @@ public class LibraryWebServer {
             }
         } catch (IllegalArgumentException e) {
             sendJson(exchange, 400, "{\"error\":" + jsonStr(e.getMessage()) + "}");
-        } catch (DataAccessException | RuntimeException e) {
+        } catch (RuntimeException e) {
             e.printStackTrace();
             sendJson(exchange, 500, "{\"error\":" + jsonStr(e.getMessage()) + "}");
         }
@@ -185,7 +184,7 @@ public class LibraryWebServer {
             }
         } catch (IllegalArgumentException e) {
             sendJson(exchange, 400, "{\"error\":" + jsonStr(e.getMessage()) + "}");
-        } catch (DataAccessException | RuntimeException e) {
+        } catch (RuntimeException e) {
             e.printStackTrace();
             sendJson(exchange, 500, "{\"error\":" + jsonStr(e.getMessage()) + "}");
         }
@@ -216,7 +215,7 @@ public class LibraryWebServer {
             }
             sb.append("]");
             sendJson(exchange, 200, sb.toString());
-        } catch (DataAccessException | RuntimeException e) {
+        } catch (RuntimeException e) {
             e.printStackTrace();
             sendJson(exchange, 500, "{\"error\":" + jsonStr(e.getMessage()) + "}");
         }
@@ -237,7 +236,7 @@ public class LibraryWebServer {
                     + jsonStr(loan.getDueDate().toString()) + "}");
         } catch (LoanRejectedException | IllegalArgumentException e) {
             sendJson(exchange, 400, "{\"error\":" + jsonStr(e.getMessage()) + "}");
-        } catch (DataAccessException | RuntimeException e) {
+        } catch (RuntimeException e) {
             e.printStackTrace();
             sendJson(exchange, 500, "{\"error\":" + jsonStr(e.getMessage()) + "}");
         }
@@ -257,7 +256,7 @@ public class LibraryWebServer {
             sendJson(exchange, 200, "{\"message\":\"Book returned successfully\",\"fine\":" + fine + "}");
         } catch (LoanRejectedException | IllegalArgumentException e) {
             sendJson(exchange, 400, "{\"error\":" + jsonStr(e.getMessage()) + "}");
-        } catch (DataAccessException | RuntimeException e) {
+        } catch (RuntimeException e) {
             e.printStackTrace();
             sendJson(exchange, 500, "{\"error\":" + jsonStr(e.getMessage()) + "}");
         }
