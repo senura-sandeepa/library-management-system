@@ -4,363 +4,730 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Library Management System</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
-    <script src="https://unpkg.com/lucide@latest"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'system-ui', 'sans-serif'],
-                        serif: ['Newsreader', 'Georgia', 'serif'],
-                    },
-                    colors: {
-                        alabaster: '#FAF9F6',
-                        stoneborder: '#E7E5E4',
-                        espresso: '#1C1917',
-                        taupe: '#78716C',
-                        terracotta: { DEFAULT: '#C2410C', hover: '#9A3412', soft: '#FFF7ED' },
-                        sage: { DEFAULT: '#15803D', soft: '#F0FDF4' },
-                        slatebook: { DEFAULT: '#0369A1', soft: '#F0F9FF' }
-                    },
-                    boxShadow: {
-                        'soft': '0 4px 20px -2px rgba(28, 25, 23, 0.04), 0 2px 6px -1px rgba(28, 25, 23, 0.02)',
-                        'lift': '0 12px 30px -6px rgba(28, 25, 23, 0.08), 0 4px 10px -2px rgba(28, 25, 23, 0.03)',
-                        'book': 'inset 4px 0 10px rgba(255,255,255,0.22), inset -2px 0 6px rgba(0,0,0,0.18), 6px 12px 22px -6px rgba(28,25,23,0.22)',
-                    }
-                }
-            }
-        }
-    </script>
     <style>
-        html, body { background-color: #FAF9F6; color: #1C1917; font-family: 'Inter', sans-serif; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
-        ::-webkit-scrollbar { width: 6px; height: 6px; }
-        ::-webkit-scrollbar-track { background: transparent; }
-        ::-webkit-scrollbar-thumb { background: #D6D3D1; border-radius: 9999px; }
-        ::-webkit-scrollbar-thumb:hover { background: #A8A29E; }
-        .view-panel { animation: panelFade 0.24s cubic-bezier(0.16, 1, 0.3, 1); }
-        @keyframes panelFade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
-        .book-spine::before { content: ''; position: absolute; left: 10px; top: 0; bottom: 0; width: 1px; background: rgba(255,255,255,0.25); box-shadow: -1px 0 2px rgba(0,0,0,0.18); }
-        .bento-card { transition: transform 0.22s ease, box-shadow 0.22s ease; }
-        .bento-card:hover { transform: translateY(-2px); box-shadow: 0 12px 30px -6px rgba(28,25,23,0.07), 0 4px 10px -2px rgba(28,25,23,0.02); }
-        .drawer-backdrop { transition: opacity 0.25s ease; }
-        .drawer-panel { transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1); }
+        :root {
+            --bg: #FAF9F6;
+            --surface: #FFFFFF;
+            --border: #E7E5E4;
+            --text: #1C1917;
+            --muted: #78716C;
+            --accent: #C2410C;
+            --accent-hover: #9A3412;
+            --accent-soft: #FFF7ED;
+            --sage: #15803D;
+            --sage-soft: #F0FDF4;
+            --blue: #0369A1;
+            --blue-soft: #F0F9FF;
+            --shadow-soft: 0 4px 20px -2px rgba(28, 25, 23, 0.05), 0 2px 6px -1px rgba(28, 25, 23, 0.02);
+            --shadow-lift: 0 12px 28px -6px rgba(28, 25, 23, 0.12);
+        }
+
+        *, *::before, *::after { box-sizing: border-box; }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            line-height: 1.5;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .hidden { display: none !important; }
+
+        /* Header */
+        .site-header {
+            position: sticky;
+            top: 0;
+            z-index: 40;
+            padding: 12px 16px 8px;
+        }
+        .header-bar {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--border);
+            border-radius: 999px;
+            padding: 8px 16px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            box-shadow: var(--shadow-soft);
+        }
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 0;
+            color: var(--text);
+        }
+        .brand-icon {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            background: var(--text);
+            color: var(--bg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .brand-title {
+            font-family: Georgia, 'Times New Roman', serif;
+            font-size: 1.15rem;
+            font-weight: 600;
+            letter-spacing: -0.01em;
+        }
+
+        .nav-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 999px;
+            padding: 4px;
+        }
+        .nav-pill {
+            border: none;
+            background: transparent;
+            color: var(--muted);
+            padding: 6px 14px;
+            border-radius: 999px;
+            font-size: 0.875rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.18s ease;
+            white-space: nowrap;
+        }
+        .nav-pill:hover { color: var(--text); }
+        .nav-pill.active {
+            background: var(--surface);
+            color: var(--text);
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+        }
+
+        .icon-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border: 1px solid var(--border);
+            background: var(--surface);
+            color: var(--muted);
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.15s, color 0.15s;
+        }
+        .icon-btn:hover { background: var(--bg); color: var(--text); }
+
+        /* Main Container */
+        .main-wrap {
+            max-width: 1400px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 16px 16px 40px;
+        }
+        @media (min-width: 768px) {
+            .main-wrap { padding: 24px 28px 48px; }
+        }
+
+        .view-panel { animation: fadeIn 0.2s ease; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Grids & Cards */
+        .grid-overview-top {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 18px;
+            margin-bottom: 18px;
+        }
+        @media (min-width: 960px) {
+            .grid-overview-top { grid-template-columns: 1.45fr 1fr; }
+        }
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 14px;
+        }
+        .grid-overview-bottom {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 18px;
+        }
+        @media (min-width: 960px) {
+            .grid-overview-bottom { grid-template-columns: 2fr 1fr; }
+        }
+        .grid-two-col {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 18px;
+        }
+        @media (min-width: 900px) {
+            .grid-two-col { grid-template-columns: 1fr 1fr; }
+        }
+        .books-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
+            gap: 16px;
+        }
+        .members-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 16px;
+        }
+
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 22px;
+            padding: 22px;
+            box-shadow: var(--shadow-soft);
+        }
+        .card-title {
+            font-family: Georgia, 'Times New Roman', serif;
+            font-size: 1.45rem;
+            font-weight: 600;
+            margin: 0 0 4px;
+        }
+        .page-header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 14px;
+            margin-bottom: 18px;
+        }
+        .page-title {
+            font-family: Georgia, 'Times New Roman', serif;
+            font-size: 1.85rem;
+            font-weight: 600;
+            margin: 0;
+        }
+        .muted { color: var(--muted); font-size: 0.875rem; margin: 2px 0 0; }
+
+        /* KPIs */
+        .kpi-label { font-size: 0.72rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin: 0; }
+        .kpi-value { font-family: Georgia, 'Times New Roman', serif; font-size: 2rem; font-weight: 600; margin: 8px 0 0; }
+        .kpi-sage { color: var(--sage); }
+        .kpi-blue { color: var(--blue); }
+        .kpi-accent { color: var(--accent); }
+
+        /* Inputs & Buttons */
+        .row-flex { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+        .input, .select {
+            width: 100%;
+            padding: 10px 14px;
+            font-size: 0.875rem;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            color: var(--text);
+            outline: none;
+        }
+        .input:focus, .select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(194, 65, 12, 0.14); }
+        .label {
+            display: block;
+            font-size: 0.72rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--muted);
+            margin-bottom: 6px;
+        }
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 9px 16px;
+            border-radius: 999px;
+            border: 1px solid transparent;
+            font-size: 0.85rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background 0.15s, color 0.15s, border-color 0.15s;
+            white-space: nowrap;
+        }
+        .btn-dark { background: var(--text); color: #fff; }
+        .btn-dark:hover { background: var(--accent); }
+        .btn-accent { background: var(--accent); color: #fff; }
+        .btn-accent:hover { background: var(--accent-hover); }
+        .btn-sage { background: var(--sage); color: #fff; }
+        .btn-sage:hover { background: #166534; }
+        .btn-outline { background: var(--bg); color: var(--text); border-color: var(--border); }
+        .btn-outline:hover { background: #F5F5F4; }
+        .btn-block { width: 100%; border-radius: 14px; padding: 11px 16px; }
+
+        /* Badges */
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 3px 10px;
+            border-radius: 999px;
+            font-size: 0.72rem;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+        .badge-dot { width: 6px; height: 6px; border-radius: 50%; }
+        .badge-available { background: var(--sage-soft); color: var(--sage); border: 1px solid #BBF7D0; }
+        .badge-available .badge-dot { background: var(--sage); }
+        .badge-borrowed { background: var(--blue-soft); color: var(--blue); border: 1px solid #BAE6FD; }
+        .badge-borrowed .badge-dot { background: var(--blue); }
+        .badge-overdue { background: var(--accent-soft); color: var(--accent); border: 1px solid #FED7AA; }
+        .badge-overdue .badge-dot { background: var(--accent); }
+        .badge-readonly { background: #F5F5F4; color: var(--muted); border: 1px solid var(--border); }
+
+        /* Book Covers */
+        .book-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 14px;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .book-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-lift); }
+        .book-cover {
+            position: relative;
+            aspect-ratio: 2 / 3;
+            border-radius: 4px 12px 12px 4px;
+            padding: 16px 14px 14px 18px;
+            color: #fff;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            box-shadow: inset 4px 0 10px rgba(255,255,255,0.22), inset -2px 0 6px rgba(0,0,0,0.2), 4px 10px 18px -6px rgba(28,25,23,0.25);
+            overflow: hidden;
+        }
+        .book-cover::before {
+            content: '';
+            position: absolute;
+            left: 9px;
+            top: 0;
+            bottom: 0;
+            width: 1px;
+            background: rgba(255,255,255,0.28);
+        }
+        .book-cover-isbn { font-size: 0.68rem; letter-spacing: 0.1em; opacity: 0.8; font-family: monospace; }
+        .book-cover-title { font-family: Georgia, serif; font-size: 1.05rem; font-weight: 600; line-height: 1.25; margin: 0; }
+        .book-cover-author { font-size: 0.75rem; opacity: 0.82; margin: 4px 0 0; }
+        .book-meta {
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+        .mono { font-family: Consolas, monospace; font-size: 0.75rem; color: var(--muted); }
+
+        /* Table */
+        .table-wrap { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; text-align: left; }
+        th {
+            padding: 12px 16px;
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--muted);
+            background: var(--bg);
+            border-bottom: 1px solid var(--border);
+        }
+        td { padding: 12px 16px; border-bottom: 1px solid var(--border); font-size: 0.875rem; }
+        tr:last-child td { border-bottom: none; }
+
+        /* Loans & Activity */
+        .loan-item {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 14px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+        .activity-item { display: flex; align-items: flex-start; gap: 10px; font-size: 0.82rem; }
+        .activity-dot {
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            flex-shrink: 0;
+            font-size: 0.75rem;
+        }
+
+        /* Toolbar */
+        .toolbar {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 14px 16px;
+            margin-bottom: 18px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: var(--shadow-soft);
+        }
+        .filter-chip {
+            border: 1px solid var(--border);
+            background: var(--bg);
+            color: var(--muted);
+            padding: 6px 14px;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            font-weight: 500;
+            cursor: pointer;
+        }
+        .filter-chip.active { background: var(--text); color: #fff; border-color: var(--text); }
+
+        /* Drawers */
+        .drawer-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 50;
+            background: rgba(28, 25, 23, 0.35);
+            backdrop-filter: blur(3px);
+            display: flex;
+            justify-content: flex-end;
+        }
+        .drawer-box {
+            width: 100%;
+            max-width: 420px;
+            height: 100%;
+            background: var(--surface);
+            border-left: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            box-shadow: -8px 0 30px rgba(0, 0, 0, 0.14);
+        }
+        .drawer-head {
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .drawer-body { padding: 20px; overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 16px; }
+        .drawer-foot { padding: 16px 20px; border-top: 1px solid var(--border); display: flex; gap: 10px; }
+
+        /* Error / Status Banner */
+        .error-banner {
+            max-width: 1400px;
+            margin: 8px auto 0;
+            padding: 12px 18px;
+            background: var(--accent-soft);
+            border: 1px solid #FDBA74;
+            color: #9A3412;
+            border-radius: 14px;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        /* Toast */
+        .toast-wrap {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 60;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            max-width: 90vw;
+        }
+        .toast {
+            padding: 11px 16px;
+            border-radius: 14px;
+            color: #fff;
+            background: var(--text);
+            font-size: 0.85rem;
+            font-weight: 500;
+            box-shadow: var(--shadow-lift);
+        }
+        .toast.error { background: var(--accent); }
     </style>
 </head>
-<body class="min-h-screen w-full flex flex-col selection:bg-orange-100 selection:text-terracotta">
+<body>
 
-    <!-- HEADER (Auto-adjusts to window width) -->
-    <header class="sticky top-0 z-40 w-full px-3 sm:px-6 lg:px-8 pt-3 pb-2 pointer-events-none">
-        <div class="w-full max-w-[1440px] mx-auto flex flex-wrap items-center justify-between gap-3 bg-white/90 backdrop-blur-xl border border-stoneborder rounded-2xl sm:rounded-full px-4 py-2.5 shadow-soft pointer-events-auto">
-            <button onclick="switchTab('overview')" class="flex items-center gap-2.5 group focus:outline-none min-w-0">
-                <div class="w-8 h-8 rounded-full bg-espresso text-alabaster flex items-center justify-center shrink-0 group-hover:bg-terracotta transition-colors">
-                    <i data-lucide="book-open" class="w-4 h-4"></i>
-                </div>
-                <span class="font-serif text-lg sm:text-xl font-medium tracking-tight text-espresso truncate">Library Management System</span>
+    <header class="site-header">
+        <div class="header-bar">
+            <button onclick="switchTab('overview')" class="brand">
+                <span class="brand-icon">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+                </span>
+                <span class="brand-title">Library Management System</span>
             </button>
 
-            <nav class="hidden md:flex items-center gap-1 bg-alabaster p-1 rounded-full border border-stoneborder/80" aria-label="Primary Navigation">
-                <button onclick="switchTab('overview')" data-nav="overview" class="nav-pill px-4 py-1.5 rounded-full text-sm font-medium transition-all bg-white text-espresso shadow-sm">Overview</button>
-                <button onclick="switchTab('catalog')" data-nav="catalog" class="nav-pill px-4 py-1.5 rounded-full text-sm font-medium transition-all text-taupe hover:text-espresso">Books</button>
-                <button onclick="switchTab('circulation')" data-nav="circulation" class="nav-pill px-4 py-1.5 rounded-full text-sm font-medium transition-all text-taupe hover:text-espresso">Borrow &amp; Return</button>
-                <button onclick="switchTab('members')" data-nav="members" class="nav-pill px-4 py-1.5 rounded-full text-sm font-medium transition-all text-taupe hover:text-espresso">Members</button>
+            <nav class="nav-group" aria-label="Primary Navigation">
+                <button onclick="switchTab('overview')" data-nav="overview" class="nav-pill active">Overview</button>
+                <button onclick="switchTab('catalog')" data-nav="catalog" class="nav-pill">Books</button>
+                <button onclick="switchTab('circulation')" data-nav="circulation" class="nav-pill">Borrow &amp; Return</button>
+                <button onclick="switchTab('members')" data-nav="members" class="nav-pill">Members</button>
             </nav>
 
-            <div class="flex items-center gap-2 shrink-0">
-                <button onclick="loadAll(true)" class="w-9 h-9 rounded-full border border-stoneborder bg-white hover:bg-alabaster flex items-center justify-center text-taupe hover:text-espresso transition-colors" title="Refresh from database">
-                    <i data-lucide="refresh-cw" class="w-4 h-4"></i>
-                </button>
-            </div>
+            <button onclick="loadAll(true)" class="icon-btn" title="Refresh from database" aria-label="Refresh">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+            </button>
         </div>
 
-        <div class="md:hidden mt-2 w-full max-w-lg mx-auto flex items-center justify-between gap-1 bg-white/95 backdrop-blur-lg p-1 rounded-full border border-stoneborder shadow-soft pointer-events-auto overflow-x-auto">
-            <button onclick="switchTab('overview')" data-nav="overview" class="nav-pill flex-1 px-3 py-1.5 rounded-full text-xs font-medium transition-all bg-espresso text-white whitespace-nowrap">Overview</button>
-            <button onclick="switchTab('catalog')" data-nav="catalog" class="nav-pill flex-1 px-3 py-1.5 rounded-full text-xs font-medium transition-all text-taupe whitespace-nowrap">Books</button>
-            <button onclick="switchTab('circulation')" data-nav="circulation" class="nav-pill flex-1 px-3 py-1.5 rounded-full text-xs font-medium transition-all text-taupe whitespace-nowrap">Borrow &amp; Return</button>
-            <button onclick="switchTab('members')" data-nav="members" class="nav-pill flex-1 px-3 py-1.5 rounded-full text-xs font-medium transition-all text-taupe whitespace-nowrap">Members</button>
+        <div id="db-error-banner" class="error-banner hidden">
+            <span id="db-error-text"></span>
+            <button onclick="loadAll(true)" class="btn btn-accent" style="padding: 5px 12px; font-size: 0.78rem;">Retry</button>
         </div>
     </header>
 
-    <!-- MAIN CONTENT (Fluid responsive container) -->
-    <main class="flex-1 w-full max-w-[1440px] mx-auto px-3 sm:px-6 lg:px-8 py-5 sm:py-7">
+    <main class="main-wrap">
 
         <!-- 1. OVERVIEW -->
-        <section id="view-overview" class="view-panel space-y-5">
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-                <div class="lg:col-span-7 bg-white border border-stoneborder rounded-3xl p-5 sm:p-7 shadow-soft bento-card flex flex-col justify-between">
+        <section id="view-overview" class="view-panel">
+            <div class="grid-overview-top">
+                <div class="card" style="display:flex; flex-direction:column; justify-content:space-between; gap:20px;">
                     <div>
-                        <p id="today-date" class="text-xs font-medium text-taupe mb-2"></p>
-                        <h1 class="font-serif text-2xl sm:text-3xl lg:text-4xl font-medium text-espresso tracking-tight">Library Operations</h1>
-                        <p class="text-sm text-taupe mt-1">Manage books, members, borrowing, returns, and overdue fines.</p>
+                        <p id="today-date" class="muted" style="margin-bottom:6px;"></p>
+                        <h1 class="page-title">Library Operations</h1>
+                        <p class="muted">Manage books, members, borrowing, returns, and overdue fines.</p>
                     </div>
 
-                    <div class="mt-6 space-y-3.5">
-                        <form onsubmit="handleQuickScan(event)" class="flex flex-col sm:flex-row gap-2.5">
-                            <div class="relative flex-1 min-w-0">
-                                <i data-lucide="search" class="w-4 h-4 text-taupe absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-                                <input id="quick-scan-input" type="text" placeholder="Look up book by ISBN or title..." class="w-full pl-10 pr-4 py-2.5 text-sm bg-alabaster border border-stoneborder rounded-2xl focus:outline-none focus:ring-2 focus:ring-terracotta/25 focus:border-terracotta">
-                            </div>
-                            <button type="submit" class="px-5 py-2.5 bg-espresso hover:bg-terracotta text-white text-sm font-medium rounded-2xl transition-colors whitespace-nowrap">Look Up</button>
+                    <div style="display:flex; flex-direction:column; gap:12px;">
+                        <form onsubmit="handleQuickScan(event)" class="row-flex">
+                            <input id="quick-scan-input" type="text" class="input" style="flex:1; min-width:180px;" placeholder="Look up book by ISBN or title...">
+                            <button type="submit" class="btn btn-dark">Look Up</button>
                         </form>
-                        <div class="flex flex-wrap items-center gap-2">
-                            <button onclick="switchTab('circulation')" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-terracotta hover:bg-terracotta-hover text-white text-xs sm:text-sm font-medium transition-colors">
-                                <i data-lucide="arrow-up-right" class="w-4 h-4"></i> Borrow / Return
-                            </button>
-                            <button onclick="openAddBookDrawer()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-alabaster hover:bg-stone-100 text-espresso border border-stoneborder text-xs sm:text-sm font-medium transition-colors">
-                                <i data-lucide="plus" class="w-4 h-4"></i> Add Book
-                            </button>
-                            <button onclick="openAddMemberDrawer()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-alabaster hover:bg-stone-100 text-espresso border border-stoneborder text-xs sm:text-sm font-medium transition-colors">
-                                <i data-lucide="user-plus" class="w-4 h-4"></i> Register Member
-                            </button>
+                        <div class="row-flex">
+                            <button onclick="switchTab('circulation')" class="btn btn-accent">Borrow / Return</button>
+                            <button onclick="openDrawer('add-drawer')" class="btn btn-outline">+ Add Book</button>
+                            <button onclick="openDrawer('member-drawer')" class="btn btn-outline">+ Register Member</button>
                         </div>
                     </div>
                 </div>
 
-                <!-- KPI Cards -->
-                <div class="lg:col-span-5 grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 gap-4">
-                    <div class="bg-white border border-stoneborder rounded-3xl p-5 shadow-soft bento-card flex flex-col justify-between">
-                        <p class="text-xs font-medium text-taupe uppercase tracking-wider">Total Books</p>
-                        <p id="kpi-total" class="font-serif text-3xl font-medium text-espresso mt-2">0</p>
+                <div class="kpi-grid">
+                    <div class="card">
+                        <p class="kpi-label">Total Books</p>
+                        <p id="kpi-total" class="kpi-value">0</p>
                     </div>
-                    <div class="bg-white border border-stoneborder rounded-3xl p-5 shadow-soft bento-card flex flex-col justify-between">
-                        <p class="text-xs font-medium text-taupe uppercase tracking-wider">Available</p>
-                        <p id="kpi-available" class="font-serif text-3xl font-medium text-sage mt-2">0</p>
+                    <div class="card">
+                        <p class="kpi-label">Available</p>
+                        <p id="kpi-available" class="kpi-value kpi-sage">0</p>
                     </div>
-                    <div class="bg-white border border-stoneborder rounded-3xl p-5 shadow-soft bento-card flex flex-col justify-between">
-                        <p class="text-xs font-medium text-taupe uppercase tracking-wider">Active Loans</p>
-                        <p id="kpi-active" class="font-serif text-3xl font-medium text-slatebook mt-2">0</p>
+                    <div class="card">
+                        <p class="kpi-label">Active Loans</p>
+                        <p id="kpi-active" class="kpi-value kpi-blue">0</p>
                     </div>
-                    <div class="bg-white border border-stoneborder rounded-3xl p-5 shadow-soft bento-card flex flex-col justify-between">
-                        <p class="text-xs font-medium text-taupe uppercase tracking-wider">Overdue / Members</p>
-                        <div class="flex items-baseline justify-between mt-2">
-                            <p id="kpi-overdue" class="font-serif text-3xl font-medium text-terracotta">0</p>
-                            <p id="kpi-members" class="text-xs text-taupe font-medium">0 members</p>
+                    <div class="card">
+                        <p class="kpi-label">Overdue / Members</p>
+                        <div style="display:flex; align-items:baseline; justify-content:space-between; margin-top:8px;">
+                            <span id="kpi-overdue" class="kpi-value kpi-accent" style="margin:0;">0</span>
+                            <span id="kpi-members" class="muted">0 members</span>
                         </div>
                     </div>
                 </div>
             </div>
 
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-                <div class="lg:col-span-8 bg-white border border-stoneborder rounded-3xl p-5 sm:p-6 shadow-soft bento-card">
-                    <div class="flex items-center justify-between gap-2 mb-5">
-                        <h2 class="font-serif text-xl sm:text-2xl font-medium text-espresso">Books in Catalog</h2>
-                        <button onclick="switchTab('catalog')" class="text-xs font-medium text-terracotta hover:underline inline-flex items-center gap-1 whitespace-nowrap">
-                            View All <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
-                        </button>
+            <div class="grid-overview-bottom">
+                <div class="card">
+                    <div class="page-header" style="margin-bottom:14px;">
+                        <h2 class="card-title">Books in Catalog</h2>
+                        <button onclick="switchTab('catalog')" class="btn btn-outline" style="padding:5px 12px; font-size:0.78rem;">View All &rarr;</button>
                     </div>
-                    <div id="trending-shelf" class="grid grid-cols-2 sm:grid-cols-4 gap-4"></div>
+                    <div id="trending-shelf" class="books-grid"></div>
                 </div>
 
-                <div class="lg:col-span-4 bg-white border border-stoneborder rounded-3xl p-5 sm:p-6 shadow-soft bento-card flex flex-col">
-                    <div class="flex items-center justify-between mb-4">
-                        <h3 class="font-serif text-xl font-medium text-espresso">Recent Loans</h3>
-                        <span class="text-xs text-sage font-medium">Live</span>
+                <div class="card">
+                    <div class="page-header" style="margin-bottom:14px;">
+                        <h3 class="card-title" style="font-size:1.2rem;">Recent Loans</h3>
+                        <span class="badge badge-available"><span class="badge-dot"></span>Live</span>
                     </div>
-                    <div id="activity-feed" class="space-y-3 flex-1"></div>
+                    <div id="activity-feed" style="display:flex; flex-direction:column; gap:12px;"></div>
                 </div>
             </div>
         </section>
 
         <!-- 2. BOOKS CATALOG -->
-        <section id="view-catalog" class="view-panel hidden space-y-5">
-            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <section id="view-catalog" class="view-panel hidden">
+            <div class="page-header">
                 <div>
-                    <h1 class="font-serif text-2xl sm:text-3xl font-medium text-espresso tracking-tight">Book Catalog</h1>
-                    <p class="text-sm text-taupe mt-1">Search, add, inspect, or remove books.</p>
+                    <h1 class="page-title">Book Catalog</h1>
+                    <p class="muted">Search, add, inspect, or remove books.</p>
                 </div>
-                <div class="flex flex-wrap items-center gap-2.5">
-                    <div class="inline-flex items-center bg-white border border-stoneborder p-1 rounded-full shadow-soft">
-                        <button id="toggle-grid-btn" onclick="setCatalogMode('grid')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-espresso text-white transition-all">
-                            <i data-lucide="layout-grid" class="w-3.5 h-3.5"></i> Grid
-                        </button>
-                        <button id="toggle-table-btn" onclick="setCatalogMode('table')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium text-taupe hover:text-espresso transition-all">
-                            <i data-lucide="list" class="w-3.5 h-3.5"></i> Table
-                        </button>
+                <div class="row-flex">
+                    <div class="nav-group" style="background:var(--surface);">
+                        <button id="toggle-grid-btn" onclick="setCatalogMode('grid')" class="nav-pill active">Grid</button>
+                        <button id="toggle-table-btn" onclick="setCatalogMode('table')" class="nav-pill">Table</button>
                     </div>
-                    <button onclick="openAddBookDrawer()" class="inline-flex items-center gap-2 px-4 py-2 bg-terracotta hover:bg-terracotta-hover text-white text-sm font-medium rounded-full transition-colors">
-                        <i data-lucide="plus" class="w-4 h-4"></i> Add Book
-                    </button>
+                    <button onclick="openDrawer('add-drawer')" class="btn btn-accent">+ Add Book</button>
                 </div>
             </div>
 
-            <div class="bg-white border border-stoneborder rounded-3xl p-4 shadow-soft flex flex-col md:flex-row gap-3 md:items-center justify-between">
-                <div class="relative flex-1 min-w-0 max-w-md">
-                    <i data-lucide="search" class="w-4 h-4 text-taupe absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-                    <input id="catalog-search" type="text" oninput="renderCatalog()" placeholder="Search title, author, or ISBN..." class="w-full pl-10 pr-4 py-2 text-sm bg-alabaster border border-stoneborder rounded-full focus:outline-none focus:ring-2 focus:ring-terracotta/25">
-                </div>
-                <div id="status-chips" class="flex flex-wrap items-center gap-2"></div>
+            <div class="toolbar">
+                <input id="catalog-search" type="text" oninput="renderCatalog()" class="input" style="max-width:340px;" placeholder="Search title, author, or ISBN...">
+                <div id="status-chips" class="row-flex"></div>
             </div>
 
-            <div id="catalog-grid" class="grid grid-cols-1 xs:grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4"></div>
+            <div id="catalog-grid" class="books-grid"></div>
 
-            <div id="catalog-table-container" class="hidden bg-white border border-stoneborder rounded-3xl shadow-soft overflow-hidden">
-                <div class="overflow-x-auto">
-                    <table class="w-full text-left border-collapse">
+            <div id="catalog-table-container" class="card hidden" style="padding:0; overflow:hidden;">
+                <div class="table-wrap">
+                    <table>
                         <thead>
-                            <tr class="border-b border-stoneborder bg-alabaster/70 text-[11px] font-semibold uppercase tracking-wider text-taupe">
-                                <th class="px-5 py-3">Title &amp; Author</th>
-                                <th class="px-5 py-3">ISBN</th>
-                                <th class="px-5 py-3">Status</th>
-                                <th class="px-5 py-3 text-right">Action</th>
+                            <tr>
+                                <th>Title &amp; Author</th>
+                                <th>ISBN</th>
+                                <th>Status</th>
+                                <th style="text-align:right;">Action</th>
                             </tr>
                         </thead>
-                        <tbody id="catalog-tbody" class="divide-y divide-stoneborder/70 text-sm"></tbody>
+                        <tbody id="catalog-tbody"></tbody>
                     </table>
                 </div>
             </div>
         </section>
 
         <!-- 3. BORROW & RETURN -->
-        <section id="view-circulation" class="view-panel hidden space-y-5">
-            <div>
-                <h1 class="font-serif text-2xl sm:text-3xl font-medium text-espresso tracking-tight">Borrow &amp; Return</h1>
-                <p class="text-sm text-taupe mt-1">Issue available books or process returns with overdue fine calculation.</p>
+        <section id="view-circulation" class="view-panel hidden">
+            <div class="page-header">
+                <div>
+                    <h1 class="page-title">Borrow &amp; Return</h1>
+                    <p class="muted">Issue available books or process returns with overdue fine calculation.</p>
+                </div>
             </div>
 
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-                <div class="bg-white border border-stoneborder rounded-3xl p-5 sm:p-7 shadow-soft flex flex-col">
-                    <h2 class="font-serif text-xl font-medium text-espresso pb-4 mb-5 border-b border-stoneborder/80">Borrow a Book</h2>
-                    <form onsubmit="handleIssueSubmit(event)" class="space-y-4 flex-1 flex flex-col justify-between">
-                        <div class="space-y-4">
-                            <div>
-                                <label class="block text-xs font-medium text-taupe uppercase tracking-wider mb-1.5">Available Book</label>
-                                <select id="circ-book-select" required class="w-full px-4 py-2.5 text-sm bg-alabaster border border-stoneborder rounded-2xl focus:outline-none focus:ring-2 focus:ring-terracotta/25"></select>
-                            </div>
-                            <div>
-                                <label class="block text-xs font-medium text-taupe uppercase tracking-wider mb-1.5">Member</label>
-                                <select id="circ-member-select" required class="w-full px-4 py-2.5 text-sm bg-alabaster border border-stoneborder rounded-2xl focus:outline-none focus:ring-2 focus:ring-terracotta/25"></select>
-                            </div>
+            <div class="grid-two-col">
+                <div class="card">
+                    <h2 class="card-title" style="padding-bottom:12px; border-bottom:1px solid var(--border); margin-bottom:16px;">Borrow a Book</h2>
+                    <form onsubmit="handleIssueSubmit(event)" style="display:flex; flex-direction:column; gap:16px;">
+                        <div>
+                            <label class="label">Available Book</label>
+                            <select id="circ-book-select" required class="select"></select>
                         </div>
-                        <button type="submit" class="w-full mt-6 py-3 bg-espresso hover:bg-terracotta text-white text-sm font-medium rounded-2xl transition-colors">Confirm Borrow</button>
+                        <div>
+                            <label class="label">Member</label>
+                            <select id="circ-member-select" required class="select"></select>
+                        </div>
+                        <button type="submit" class="btn btn-dark btn-block">Confirm Borrow</button>
                     </form>
                 </div>
 
-                <div class="bg-white border border-stoneborder rounded-3xl p-5 sm:p-7 shadow-soft flex flex-col">
-                    <div class="flex items-center justify-between pb-4 mb-5 border-b border-stoneborder/80">
-                        <h2 class="font-serif text-xl font-medium text-espresso">Active Loans</h2>
-                        <span id="active-loans-badge" class="px-2.5 py-1 rounded-full bg-alabaster border border-stoneborder text-xs font-semibold text-espresso">0</span>
+                <div class="card">
+                    <div class="page-header" style="padding-bottom:12px; border-bottom:1px solid var(--border); margin-bottom:16px;">
+                        <h2 class="card-title">Active Loans</h2>
+                        <span id="active-loans-badge" class="badge badge-borrowed">0</span>
                     </div>
-                    <div id="active-loans-list" class="space-y-3 overflow-y-auto max-h-[400px] pr-1 flex-1"></div>
+                    <div id="active-loans-list" style="display:flex; flex-direction:column; gap:10px; max-height:420px; overflow-y:auto;"></div>
                 </div>
             </div>
         </section>
 
         <!-- 4. MEMBERS -->
-        <section id="view-members" class="view-panel hidden space-y-5">
-            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <section id="view-members" class="view-panel hidden">
+            <div class="page-header">
                 <div>
-                    <h1 class="font-serif text-2xl sm:text-3xl font-medium text-espresso tracking-tight">Members</h1>
-                    <p class="text-sm text-taupe mt-1">Student members (can borrow) and Guest members (read-only).</p>
+                    <h1 class="page-title">Members</h1>
+                    <p class="muted">Student members (can borrow) and Guest members (read-only).</p>
                 </div>
-                <div class="flex flex-wrap items-center gap-2.5">
-                    <div class="relative w-full sm:w-64">
-                        <i data-lucide="search" class="w-4 h-4 text-taupe absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-                        <input id="members-search" type="text" oninput="renderMembers()" placeholder="Filter members..." class="w-full pl-10 pr-4 py-2 text-sm bg-white border border-stoneborder rounded-full focus:outline-none focus:ring-2 focus:ring-terracotta/25 shadow-soft">
-                    </div>
-                    <button onclick="openAddMemberDrawer()" class="inline-flex items-center gap-2 px-4 py-2 bg-terracotta hover:bg-terracotta-hover text-white text-sm font-medium rounded-full transition-colors whitespace-nowrap">
-                        <i data-lucide="user-plus" class="w-4 h-4"></i> Register Member
-                    </button>
+                <div class="row-flex">
+                    <input id="members-search" type="text" oninput="renderMembers()" class="input" style="width:220px;" placeholder="Filter members...">
+                    <button onclick="openDrawer('member-drawer')" class="btn btn-accent">+ Register Member</button>
                 </div>
             </div>
-            <div id="members-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+            <div id="members-grid" class="members-grid"></div>
         </section>
     </main>
 
     <!-- BOOK DETAIL DRAWER -->
-    <div id="book-drawer" class="fixed inset-0 z-50 hidden">
-        <div onclick="closeBookDrawer()" class="drawer-backdrop absolute inset-0 bg-espresso/30 backdrop-blur-sm opacity-0"></div>
-        <div class="drawer-panel absolute top-0 right-0 bottom-0 w-full max-w-md bg-alabaster border-l border-stoneborder shadow-2xl transform translate-x-full flex flex-col">
-            <div class="px-6 py-4 bg-white border-b border-stoneborder flex items-center justify-between">
-                <span class="text-xs font-medium uppercase tracking-wider text-taupe">Book Details</span>
-                <button onclick="closeBookDrawer()" class="w-8 h-8 rounded-full hover:bg-alabaster flex items-center justify-center text-taupe hover:text-espresso"><i data-lucide="x" class="w-4 h-4"></i></button>
+    <div id="book-drawer" class="drawer-overlay hidden" onclick="if(event.target===this) closeDrawer('book-drawer')">
+        <div class="drawer-box">
+            <div class="drawer-head">
+                <span class="kpi-label">Book Details</span>
+                <button onclick="closeDrawer('book-drawer')" class="icon-btn">&times;</button>
             </div>
-            <div id="book-drawer-content" class="flex-1 overflow-y-auto p-6 space-y-5"></div>
-            <div id="book-drawer-footer" class="p-5 bg-white border-t border-stoneborder flex gap-2.5"></div>
+            <div id="book-drawer-content" class="drawer-body"></div>
+            <div id="book-drawer-footer" class="drawer-foot"></div>
         </div>
     </div>
 
     <!-- ADD BOOK DRAWER -->
-    <div id="add-drawer" class="fixed inset-0 z-50 hidden">
-        <div onclick="closeAddBookDrawer()" class="drawer-backdrop absolute inset-0 bg-espresso/30 backdrop-blur-sm opacity-0"></div>
-        <div class="drawer-panel absolute top-0 right-0 bottom-0 w-full max-w-md bg-white border-l border-stoneborder shadow-2xl transform translate-x-full flex flex-col">
-            <div class="px-6 py-4 border-b border-stoneborder flex items-center justify-between">
-                <h3 class="font-serif text-xl font-medium text-espresso">Add Book</h3>
-                <button onclick="closeAddBookDrawer()" class="w-8 h-8 rounded-full hover:bg-alabaster flex items-center justify-center text-taupe hover:text-espresso"><i data-lucide="x" class="w-4 h-4"></i></button>
+    <div id="add-drawer" class="drawer-overlay hidden" onclick="if(event.target===this) closeDrawer('add-drawer')">
+        <div class="drawer-box">
+            <div class="drawer-head">
+                <h3 class="card-title" style="font-size:1.25rem; margin:0;">Add Book</h3>
+                <button onclick="closeDrawer('add-drawer')" class="icon-btn">&times;</button>
             </div>
-            <form onsubmit="handleAddBook(event)" class="flex-1 overflow-y-auto p-6 space-y-4 flex flex-col justify-between">
-                <div class="space-y-4">
-                    <div>
-                        <label class="block text-xs font-medium text-taupe uppercase tracking-wider mb-1.5">ISBN</label>
-                        <input id="add-isbn" type="text" required placeholder="e.g. ISBN010" class="w-full px-4 py-2.5 text-sm font-mono bg-alabaster border border-stoneborder rounded-2xl focus:outline-none focus:ring-2 focus:ring-terracotta/25">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-medium text-taupe uppercase tracking-wider mb-1.5">Title</label>
-                        <input id="add-title" type="text" required placeholder="e.g. Clean Architecture" class="w-full px-4 py-2.5 text-sm bg-alabaster border border-stoneborder rounded-2xl focus:outline-none focus:ring-2 focus:ring-terracotta/25">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-medium text-taupe uppercase tracking-wider mb-1.5">Author</label>
-                        <input id="add-author" type="text" required placeholder="e.g. Robert C. Martin" class="w-full px-4 py-2.5 text-sm bg-alabaster border border-stoneborder rounded-2xl focus:outline-none focus:ring-2 focus:ring-terracotta/25">
-                    </div>
+            <form onsubmit="handleAddBook(event)" style="display:flex; flex-direction:column; flex:1;">
+                <div class="drawer-body">
+                    <div><label class="label">ISBN</label><input id="add-isbn" type="text" required class="input" placeholder="e.g. ISBN010"></div>
+                    <div><label class="label">Title</label><input id="add-title" type="text" required class="input" placeholder="e.g. Clean Architecture"></div>
+                    <div><label class="label">Author</label><input id="add-author" type="text" required class="input" placeholder="e.g. Robert C. Martin"></div>
                 </div>
-                <div class="pt-4 border-t border-stoneborder flex items-center gap-2.5">
-                    <button type="button" onclick="closeAddBookDrawer()" class="flex-1 py-2.5 rounded-2xl border border-stoneborder text-sm font-medium text-taupe hover:bg-alabaster">Cancel</button>
-                    <button type="submit" class="flex-1 py-2.5 rounded-2xl bg-terracotta hover:bg-terracotta-hover text-white text-sm font-medium">Save Book</button>
+                <div class="drawer-foot">
+                    <button type="button" onclick="closeDrawer('add-drawer')" class="btn btn-outline" style="flex:1;">Cancel</button>
+                    <button type="submit" class="btn btn-accent" style="flex:1;">Save Book</button>
                 </div>
             </form>
         </div>
     </div>
 
     <!-- REGISTER MEMBER DRAWER -->
-    <div id="member-drawer" class="fixed inset-0 z-50 hidden">
-        <div onclick="closeAddMemberDrawer()" class="drawer-backdrop absolute inset-0 bg-espresso/30 backdrop-blur-sm opacity-0"></div>
-        <div class="drawer-panel absolute top-0 right-0 bottom-0 w-full max-w-md bg-white border-l border-stoneborder shadow-2xl transform translate-x-full flex flex-col">
-            <div class="px-6 py-4 border-b border-stoneborder flex items-center justify-between">
-                <h3 class="font-serif text-xl font-medium text-espresso">Register Member</h3>
-                <button onclick="closeAddMemberDrawer()" class="w-8 h-8 rounded-full hover:bg-alabaster flex items-center justify-center text-taupe hover:text-espresso"><i data-lucide="x" class="w-4 h-4"></i></button>
+    <div id="member-drawer" class="drawer-overlay hidden" onclick="if(event.target===this) closeDrawer('member-drawer')">
+        <div class="drawer-box">
+            <div class="drawer-head">
+                <h3 class="card-title" style="font-size:1.25rem; margin:0;">Register Member</h3>
+                <button onclick="closeDrawer('member-drawer')" class="icon-btn">&times;</button>
             </div>
-            <form onsubmit="handleAddMember(event)" class="flex-1 overflow-y-auto p-6 space-y-4 flex flex-col justify-between">
-                <div class="space-y-4">
+            <form onsubmit="handleAddMember(event)" style="display:flex; flex-direction:column; flex:1;">
+                <div class="drawer-body">
+                    <div><label class="label">Member ID</label><input id="mem-id" type="text" required class="input" placeholder="e.g. M010"></div>
+                    <div><label class="label">Full Name</label><input id="mem-name" type="text" required class="input" placeholder="e.g. Nimal Perera"></div>
+                    <div><label class="label">Email</label><input id="mem-email" type="email" required class="input" placeholder="e.g. nimal@university.edu"></div>
                     <div>
-                        <label class="block text-xs font-medium text-taupe uppercase tracking-wider mb-1.5">Member ID</label>
-                        <input id="mem-id" type="text" required placeholder="e.g. M010" class="w-full px-4 py-2.5 text-sm font-mono bg-alabaster border border-stoneborder rounded-2xl focus:outline-none focus:ring-2 focus:ring-terracotta/25">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-medium text-taupe uppercase tracking-wider mb-1.5">Full Name</label>
-                        <input id="mem-name" type="text" required placeholder="e.g. Nimal Perera" class="w-full px-4 py-2.5 text-sm bg-alabaster border border-stoneborder rounded-2xl focus:outline-none focus:ring-2 focus:ring-terracotta/25">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-medium text-taupe uppercase tracking-wider mb-1.5">Email</label>
-                        <input id="mem-email" type="email" required placeholder="e.g. nimal@university.edu" class="w-full px-4 py-2.5 text-sm bg-alabaster border border-stoneborder rounded-2xl focus:outline-none focus:ring-2 focus:ring-terracotta/25">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-medium text-taupe uppercase tracking-wider mb-1.5">Member Type</label>
-                        <select id="mem-type" class="w-full px-4 py-2.5 text-sm bg-alabaster border border-stoneborder rounded-2xl focus:outline-none focus:ring-2 focus:ring-terracotta/25">
+                        <label class="label">Member Type</label>
+                        <select id="mem-type" class="select">
                             <option value="STUDENT">STUDENT (Borrowing Permitted)</option>
                             <option value="GUEST">GUEST (Read-Only)</option>
                         </select>
                     </div>
                 </div>
-                <div class="pt-4 border-t border-stoneborder flex items-center gap-2.5">
-                    <button type="button" onclick="closeAddMemberDrawer()" class="flex-1 py-2.5 rounded-2xl border border-stoneborder text-sm font-medium text-taupe hover:bg-alabaster">Cancel</button>
-                    <button type="submit" class="flex-1 py-2.5 rounded-2xl bg-terracotta hover:bg-terracotta-hover text-white text-sm font-medium">Register</button>
+                <div class="drawer-foot">
+                    <button type="button" onclick="closeDrawer('member-drawer')" class="btn btn-outline" style="flex:1;">Cancel</button>
+                    <button type="submit" class="btn btn-accent" style="flex:1;">Register</button>
                 </div>
             </form>
         </div>
     </div>
 
-    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none max-w-[90vw]"></div>
+    <div id="toast-container" class="toast-wrap"></div>
 
     <script>
-        const GRADIENTS = [
-            'from-amber-700 via-orange-800 to-stone-900',
-            'from-emerald-800 via-teal-900 to-stone-900',
-            'from-sky-800 via-slate-800 to-stone-950',
-            'from-rose-800 via-red-900 to-stone-950',
-            'from-stone-700 via-stone-800 to-neutral-950',
-            'from-slate-700 via-blue-900 to-stone-950'
+        const COVERS = [
+            'linear-gradient(135deg, #B45309, #1C1917)',
+            'linear-gradient(135deg, #065F46, #1C1917)',
+            'linear-gradient(135deg, #075985, #0F172A)',
+            'linear-gradient(135deg, #9F1239, #1C1917)',
+            'linear-gradient(135deg, #44403C, #171717)',
+            'linear-gradient(135deg, #1E3A8A, #1C1917)'
         ];
         const state = { activeTab: 'overview', catalogMode: 'grid', statusFilter: 'All', books: [], members: [], loans: [] };
 
@@ -379,14 +746,18 @@
         }
 
         async function loadAll(notify) {
+            const banner = document.getElementById('db-error-banner');
             try {
                 const [books, members, loans] = await Promise.all([api('/api/books'), api('/api/members'), api('/api/loans')]);
-                state.books = books.map((b, i) => ({ ...b, gradient: GRADIENTS[i % GRADIENTS.length] }));
+                banner.classList.add('hidden');
+                state.books = books.map((b, i) => ({ ...b, coverBg: COVERS[i % COVERS.length] }));
                 state.members = members;
                 state.loans = loans;
                 renderAll();
                 if (notify) showToast('Synced with library database.');
             } catch (err) {
+                document.getElementById('db-error-text').textContent = 'Database connection error: ' + err.message + ' — Make sure MySQL Server is running and credentials match local.application.properties.';
+                banner.classList.remove('hidden');
                 showToast(err.message, true);
             }
         }
@@ -394,28 +765,16 @@
         function renderAll() {
             renderKPIs(); renderTrendingShelf(); renderActivityFeed();
             renderStatusChips(); renderCatalog(); renderCirculation(); renderMembers();
-            lucide.createIcons();
         }
 
         function switchTab(tab) {
             state.activeTab = tab;
             document.querySelectorAll('.view-panel').forEach(p => p.classList.add('hidden'));
             document.getElementById(`view-${tab}`).classList.remove('hidden');
-            document.querySelectorAll('.nav-pill').forEach(btn => {
-                const isTarget = btn.dataset.nav === tab;
-                const isMobile = btn.closest('.md\\:hidden');
-                if (isMobile) {
-                    btn.className = isTarget
-                        ? 'nav-pill flex-1 px-3 py-1.5 rounded-full text-xs font-medium transition-all bg-espresso text-white whitespace-nowrap'
-                        : 'nav-pill flex-1 px-3 py-1.5 rounded-full text-xs font-medium transition-all text-taupe whitespace-nowrap';
-                } else {
-                    btn.className = isTarget
-                        ? 'nav-pill px-4 py-1.5 rounded-full text-sm font-medium transition-all bg-white text-espresso shadow-sm'
-                        : 'nav-pill px-4 py-1.5 rounded-full text-sm font-medium transition-all text-taupe hover:text-espresso';
-                }
+            document.querySelectorAll('.nav-pill[data-nav]').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.nav === tab);
             });
             window.scrollTo({ top: 0, behavior: 'smooth' });
-            lucide.createIcons();
         }
 
         function activeLoans() { return state.loans.filter(l => !l.returnDate); }
@@ -427,18 +786,18 @@
         }
 
         function statusBadge(status) {
-            if (status === 'Available') return `<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-sage-soft text-sage border border-green-200/70"><span class="w-1.5 h-1.5 rounded-full bg-sage"></span>Available</span>`;
-            if (status === 'Overdue') return `<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-terracotta-soft text-terracotta border border-orange-200"><span class="w-1.5 h-1.5 rounded-full bg-terracotta"></span>Overdue</span>`;
-            return `<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-slatebook-soft text-slatebook border border-sky-200/70"><span class="w-1.5 h-1.5 rounded-full bg-slatebook"></span>Borrowed</span>`;
+            if (status === 'Available') return `<span class="badge badge-available"><span class="badge-dot"></span>Available</span>`;
+            if (status === 'Overdue') return `<span class="badge badge-overdue"><span class="badge-dot"></span>Overdue</span>`;
+            return `<span class="badge badge-borrowed"><span class="badge-dot"></span>Borrowed</span>`;
         }
 
-        function bookCoverMarkup(book, compact = false) {
+        function bookCoverMarkup(book) {
             return `
-                <div class="book-spine relative aspect-[2/3] w-full rounded-r-xl rounded-l-sm bg-gradient-to-br ${book.gradient} shadow-book p-3.5 sm:p-4 flex flex-col justify-between text-white overflow-hidden select-none">
-                    <div class="pl-2"><span class="text-[9px] uppercase tracking-[0.14em] text-white/75 font-medium">${escHtml(book.isbn)}</span></div>
-                    <div class="pl-2">
-                        <h4 class="font-serif ${compact ? 'text-sm sm:text-base leading-tight' : 'text-base sm:text-lg leading-snug'} font-medium text-white line-clamp-3">${escHtml(book.title)}</h4>
-                        <p class="text-[11px] text-white/75 mt-1 truncate">${escHtml(book.author)}</p>
+                <div class="book-cover" style="background:${book.coverBg};">
+                    <span class="book-cover-isbn">${escHtml(book.isbn)}</span>
+                    <div>
+                        <h4 class="book-cover-title">${escHtml(book.title)}</h4>
+                        <p class="book-cover-author">${escHtml(book.author)}</p>
                     </div>
                 </div>`;
         }
@@ -459,14 +818,14 @@
             const shelf = document.getElementById('trending-shelf');
             const featured = state.books.slice(0, 4);
             if (!featured.length) {
-                shelf.innerHTML = '<p class="col-span-full text-sm text-taupe py-6 text-center">No books yet. Click "Add Book" to begin.</p>';
+                shelf.innerHTML = '<p class="muted">No books loaded yet.</p>';
                 return;
             }
             shelf.innerHTML = featured.map(book => `
-                <div onclick="openBookDrawer('${escAttr(book.isbn)}')" class="group cursor-pointer flex flex-col">
-                    ${bookCoverMarkup(book, true)}
-                    <div class="mt-2.5 flex items-center justify-between gap-1.5">
-                        <span class="text-[11px] font-mono text-taupe truncate">${escHtml(book.isbn)}</span>
+                <div onclick="openBookDrawer('${escAttr(book.isbn)}')" class="book-card">
+                    ${bookCoverMarkup(book)}
+                    <div class="book-meta">
+                        <span class="mono">${escHtml(book.isbn)}</span>
                         ${statusBadge(bookStatus(book))}
                     </div>
                 </div>`).join('');
@@ -475,17 +834,17 @@
         function renderActivityFeed() {
             const feed = document.getElementById('activity-feed');
             const recent = [...state.loans].reverse().slice(0, 5);
-            if (!recent.length) { feed.innerHTML = '<p class="text-xs text-taupe">No loan activity recorded yet.</p>'; return; }
+            if (!recent.length) { feed.innerHTML = '<p class="muted">No loan activity recorded yet.</p>'; return; }
             feed.innerHTML = recent.map(loan => {
                 const isReturn = Boolean(loan.returnDate);
                 return `
-                    <div class="flex items-start gap-3">
-                        <div class="w-7 h-7 rounded-full ${isReturn ? 'bg-sage-soft text-sage' : 'bg-terracotta-soft text-terracotta'} flex items-center justify-center shrink-0 mt-0.5">
-                            <i data-lucide="${isReturn ? 'arrow-down-left' : 'arrow-up-right'}" class="w-3.5 h-3.5"></i>
+                    <div class="activity-item">
+                        <div class="activity-dot" style="background:${isReturn ? 'var(--sage-soft)' : 'var(--accent-soft)'}; color:${isReturn ? 'var(--sage)' : 'var(--accent)'};">
+                            ${isReturn ? '&darr;' : '&uarr;'}
                         </div>
-                        <div class="min-w-0 flex-1">
-                            <p class="text-xs text-espresso leading-relaxed"><strong>${escHtml(loan.memberName)}</strong> ${isReturn ? 'returned' : 'borrowed'} <em>${escHtml(loan.bookTitle)}</em></p>
-                            <p class="text-[11px] text-taupe">${isReturn ? 'Returned ' + loan.returnDate : 'Due ' + loan.dueDate}</p>
+                        <div>
+                            <div><strong>${escHtml(loan.memberName)}</strong> ${isReturn ? 'returned' : 'borrowed'} <em>${escHtml(loan.bookTitle)}</em></div>
+                            <div class="muted" style="font-size:0.75rem;">${isReturn ? 'Returned ' + loan.returnDate : 'Due ' + loan.dueDate}</div>
                         </div>
                     </div>`;
             }).join('');
@@ -494,7 +853,7 @@
         function renderStatusChips() {
             const filters = ['All', 'Available', 'Borrowed', 'Overdue'];
             document.getElementById('status-chips').innerHTML = filters.map(f =>
-                `<button onclick="setStatusFilter('${f}')" class="px-3.5 py-1.5 rounded-full text-xs font-medium transition-all ${state.statusFilter === f ? 'bg-espresso text-white' : 'bg-alabaster text-taupe hover:text-espresso border border-stoneborder'}">${f}</button>`
+                `<button onclick="setStatusFilter('${f}')" class="filter-chip ${state.statusFilter === f ? 'active' : ''}">${f}</button>`
             ).join('');
         }
 
@@ -502,19 +861,10 @@
 
         function setCatalogMode(mode) {
             state.catalogMode = mode;
-            const grid = document.getElementById('catalog-grid');
-            const table = document.getElementById('catalog-table-container');
-            const gBtn = document.getElementById('toggle-grid-btn');
-            const tBtn = document.getElementById('toggle-table-btn');
-            if (mode === 'grid') {
-                grid.classList.remove('hidden'); table.classList.add('hidden');
-                gBtn.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-espresso text-white transition-all';
-                tBtn.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium text-taupe hover:text-espresso transition-all';
-            } else {
-                grid.classList.add('hidden'); table.classList.remove('hidden');
-                tBtn.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-espresso text-white transition-all';
-                gBtn.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium text-taupe hover:text-espresso transition-all';
-            }
+            document.getElementById('catalog-grid').classList.toggle('hidden', mode !== 'grid');
+            document.getElementById('catalog-table-container').classList.toggle('hidden', mode !== 'table');
+            document.getElementById('toggle-grid-btn').classList.toggle('active', mode === 'grid');
+            document.getElementById('toggle-table-btn').classList.toggle('active', mode === 'table');
         }
 
         function renderCatalog() {
@@ -526,26 +876,25 @@
             const grid = document.getElementById('catalog-grid');
             const tbody = document.getElementById('catalog-tbody');
             if (!books.length) {
-                grid.innerHTML = `<div class="col-span-full bg-white border border-stoneborder rounded-3xl p-10 text-center text-taupe">No matching books found.</div>`;
-                tbody.innerHTML = `<tr><td colspan="4" class="px-5 py-8 text-center text-taupe">No matching books found.</td></tr>`;
+                grid.innerHTML = `<div class="card" style="grid-column:1/-1; text-align:center;"><p class="muted">No matching books found.</p></div>`;
+                tbody.innerHTML = `<tr><td colspan="4" class="muted" style="text-align:center; padding:24px;">No matching books found.</td></tr>`;
                 return;
             }
             grid.innerHTML = books.map(book => `
-                <div onclick="openBookDrawer('${escAttr(book.isbn)}')" class="group cursor-pointer bg-white border border-stoneborder rounded-3xl p-4 shadow-soft bento-card flex flex-col">
+                <div onclick="openBookDrawer('${escAttr(book.isbn)}')" class="book-card">
                     ${bookCoverMarkup(book)}
-                    <div class="mt-3 pt-2.5 border-t border-stoneborder/60 flex items-center justify-between gap-2">
-                        <span class="text-[11px] font-mono text-taupe truncate">${escHtml(book.isbn)}</span>
+                    <div class="book-meta">
+                        <span class="mono">${escHtml(book.isbn)}</span>
                         ${statusBadge(bookStatus(book))}
                     </div>
                 </div>`).join('');
             tbody.innerHTML = books.map(book => `
-                <tr class="hover:bg-alabaster/70 transition-colors">
-                    <td class="px-5 py-3.5"><p class="font-serif text-base font-medium text-espresso">${escHtml(book.title)}</p><p class="text-xs text-taupe">${escHtml(book.author)}</p></td>
-                    <td class="px-5 py-3.5 text-xs font-mono text-taupe">${escHtml(book.isbn)}</td>
-                    <td class="px-5 py-3.5">${statusBadge(bookStatus(book))}</td>
-                    <td class="px-5 py-3.5 text-right"><button onclick="openBookDrawer('${escAttr(book.isbn)}')" class="px-3 py-1.5 rounded-full text-xs font-medium border border-stoneborder hover:bg-espresso hover:text-white transition-colors">Inspect</button></td>
+                <tr>
+                    <td><strong>${escHtml(book.title)}</strong><br><span class="muted">${escHtml(book.author)}</span></td>
+                    <td class="mono">${escHtml(book.isbn)}</td>
+                    <td>${statusBadge(bookStatus(book))}</td>
+                    <td style="text-align:right;"><button onclick="openBookDrawer('${escAttr(book.isbn)}')" class="btn btn-outline" style="padding:5px 12px; font-size:0.78rem;">Inspect</button></td>
                 </tr>`).join('');
-            lucide.createIcons();
         }
 
         function renderCirculation() {
@@ -560,17 +909,17 @@
             const active = activeLoans();
             document.getElementById('active-loans-badge').textContent = active.length;
             const list = document.getElementById('active-loans-list');
-            if (!active.length) { list.innerHTML = `<div class="py-10 text-center text-taupe text-sm">All books are currently on shelf.</div>`; return; }
+            if (!active.length) { list.innerHTML = `<p class="muted" style="text-align:center; padding:24px 0;">All books are currently on shelf.</p>`; return; }
             list.innerHTML = active.map(loan => `
-                <div class="p-4 rounded-2xl bg-alabaster border border-stoneborder flex flex-wrap sm:flex-nowrap items-center justify-between gap-3">
-                    <div class="min-w-0">
-                        <div class="flex items-center gap-2 flex-wrap">
-                            <p class="font-serif text-base font-medium text-espresso truncate">${escHtml(loan.bookTitle)}</p>
+                <div class="loan-item">
+                    <div>
+                        <div class="row-flex" style="gap:8px;">
+                            <strong>${escHtml(loan.bookTitle)}</strong>
                             ${loan.dueDate < todayIso() ? statusBadge('Overdue') : statusBadge('Borrowed')}
                         </div>
-                        <p class="text-xs text-taupe mt-0.5">Held by <span class="font-medium text-espresso">${escHtml(loan.memberName)}</span> &bull; Due ${escHtml(loan.dueDate)}${loan.fine > 0 ? `<span class="text-terracotta font-semibold"> &bull; Fine: Rs. ${loan.fine.toFixed(2)}</span>` : ''}</p>
+                        <p class="muted" style="font-size:0.78rem;">Held by <strong>${escHtml(loan.memberName)}</strong> &bull; Due ${escHtml(loan.dueDate)}${loan.fine > 0 ? ` &bull; <span style="color:var(--accent);font-weight:600;">Fine: Rs. ${loan.fine.toFixed(2)}</span>` : ''}</p>
                     </div>
-                    <button onclick="returnLoan('${escAttr(loan.memberId)}','${escAttr(loan.isbn)}')" class="shrink-0 px-3.5 py-2 rounded-xl bg-white hover:bg-sage hover:text-white text-espresso border border-stoneborder text-xs font-medium transition-colors">Return</button>
+                    <button onclick="returnLoan('${escAttr(loan.memberId)}','${escAttr(loan.isbn)}')" class="btn btn-outline">Return</button>
                 </div>`).join('');
         }
 
@@ -578,25 +927,21 @@
             const q = (document.getElementById('members-search')?.value || '').toLowerCase().trim();
             const list = state.members.filter(m => !q || m.name.toLowerCase().includes(q) || m.memberId.toLowerCase().includes(q) || m.memberType.toLowerCase().includes(q));
             const grid = document.getElementById('members-grid');
-            if (!list.length) { grid.innerHTML = '<p class="col-span-full text-sm text-taupe py-8 text-center">No matching members found.</p>'; return; }
+            if (!list.length) { grid.innerHTML = '<p class="muted">No matching members found.</p>'; return; }
             grid.innerHTML = list.map(m => {
                 const loans = activeLoans().filter(l => l.memberId === m.memberId);
-                const initials = m.name.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
                 return `
-                    <div class="bg-white border border-stoneborder rounded-3xl p-5 shadow-soft bento-card flex flex-col justify-between gap-4">
-                        <div class="flex items-start justify-between gap-3">
-                            <div class="flex items-center gap-3 min-w-0">
-                                <div class="w-10 h-10 rounded-full bg-espresso text-alabaster flex items-center justify-center font-serif text-sm font-medium shrink-0">${escHtml(initials)}</div>
-                                <div class="min-w-0">
-                                    <h3 class="font-serif text-lg font-medium text-espresso truncate">${escHtml(m.name)}</h3>
-                                    <p class="text-xs text-taupe font-mono truncate">${escHtml(m.memberId)} &bull; ${escHtml(m.memberType)}</p>
-                                </div>
+                    <div class="card" style="display:flex; flex-direction:column; gap:14px;">
+                        <div style="display:flex; align-items:flex-start; justify-content:space-between; gap:10px;">
+                            <div>
+                                <h3 class="card-title" style="font-size:1.15rem;">${escHtml(m.name)}</h3>
+                                <p class="mono">${escHtml(m.memberId)} &bull; ${escHtml(m.memberType)}</p>
                             </div>
-                            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-medium shrink-0 ${m.canBorrow ? 'bg-sage-soft text-sage' : 'bg-stone-100 text-taupe'}">${m.canBorrow ? 'Borrowing' : 'Read-Only'}</span>
+                            <span class="badge ${m.canBorrow ? 'badge-available' : 'badge-readonly'}">${m.canBorrow ? 'Borrowing' : 'Read-Only'}</span>
                         </div>
-                        <div class="pt-3 border-t border-stoneborder/70 flex items-center justify-between gap-2 text-xs">
-                            <span class="text-taupe truncate">${escHtml(m.email)}</span>
-                            <span class="font-medium text-espresso shrink-0">${loans.length} active</span>
+                        <div style="padding-top:10px; border-top:1px solid var(--border); display:flex; justify-content:space-between; font-size:0.8rem;">
+                            <span class="muted">${escHtml(m.email)}</span>
+                            <strong>${loans.length} active</strong>
                         </div>
                     </div>`;
             }).join('');
@@ -637,7 +982,7 @@
             const author = document.getElementById('add-author').value.trim();
             try {
                 await api('/api/books', { method: 'POST', body: JSON.stringify({ isbn, title, author }) });
-                e.target.reset(); closeAddBookDrawer(); showToast('Added "' + title + '".');
+                e.target.reset(); closeDrawer('add-drawer'); showToast('Added "' + title + '".');
                 await loadAll(false);
             } catch (err) { showToast(err.message, true); }
         }
@@ -650,7 +995,7 @@
             const memberType = document.getElementById('mem-type').value;
             try {
                 await api('/api/members', { method: 'POST', body: JSON.stringify({ memberId, name, email, memberType }) });
-                e.target.reset(); closeAddMemberDrawer(); showToast('Registered ' + name + '.');
+                e.target.reset(); closeDrawer('member-drawer'); showToast('Registered ' + name + '.');
                 await loadAll(false);
             } catch (err) { showToast(err.message, true); }
         }
@@ -658,7 +1003,7 @@
         async function removeBook(isbn) {
             try {
                 await api('/api/books?isbn=' + encodeURIComponent(isbn), { method: 'DELETE' });
-                closeBookDrawer(); showToast('Book removed.'); await loadAll(false);
+                closeDrawer('book-drawer'); showToast('Book removed.'); await loadAll(false);
             } catch (err) { showToast(err.message, true); }
         }
 
@@ -667,56 +1012,35 @@
             if (!book) return;
             const loan = activeLoans().find(l => l.isbn === isbn);
             document.getElementById('book-drawer-content').innerHTML = `
-                <div class="w-40 mx-auto">${bookCoverMarkup(book)}</div>
-                <div class="text-center space-y-1">
+                <div style="width:160px; margin:0 auto;">${bookCoverMarkup(book)}</div>
+                <div style="text-align:center;">
                     ${statusBadge(bookStatus(book))}
-                    <h2 class="font-serif text-2xl font-medium text-espresso pt-1">${escHtml(book.title)}</h2>
-                    <p class="text-sm text-taupe">by ${escHtml(book.author)}</p>
+                    <h2 class="card-title" style="margin-top:8px;">${escHtml(book.title)}</h2>
+                    <p class="muted">by ${escHtml(book.author)}</p>
                 </div>
-                <div class="bg-white border border-stoneborder rounded-2xl p-4 grid grid-cols-2 gap-3 text-xs">
-                    <div><p class="text-taupe">ISBN</p><p class="font-mono font-medium text-espresso mt-0.5">${escHtml(book.isbn)}</p></div>
-                    <div><p class="text-taupe">Status</p><p class="font-medium text-espresso mt-0.5">${book.available ? 'Available' : 'Checked Out'}</p></div>
-                    ${loan ? `<div><p class="text-taupe">Borrower</p><p class="font-medium text-espresso mt-0.5">${escHtml(loan.memberName)}</p></div>
-                             <div><p class="text-taupe">Due Date</p><p class="font-medium text-terracotta mt-0.5">${escHtml(loan.dueDate)}</p></div>` : ''}
+                <div class="card" style="padding:14px; display:grid; grid-template-columns:1fr 1fr; gap:10px; font-size:0.82rem;">
+                    <div><span class="muted">ISBN</span><br><strong class="mono">${escHtml(book.isbn)}</strong></div>
+                    <div><span class="muted">Status</span><br><strong>${book.available ? 'Available' : 'Checked Out'}</strong></div>
+                    ${loan ? `<div><span class="muted">Borrower</span><br><strong>${escHtml(loan.memberName)}</strong></div>
+                             <div><span class="muted">Due Date</span><br><strong style="color:var(--accent);">${escHtml(loan.dueDate)}</strong></div>` : ''}
                 </div>`;
             document.getElementById('book-drawer-footer').innerHTML = book.available
-                ? `<button onclick="closeBookDrawer(); switchTab('circulation');" class="flex-1 py-2.5 rounded-2xl bg-terracotta hover:bg-terracotta-hover text-white text-sm font-medium">Borrow</button>
-                   <button onclick="removeBook('${escAttr(book.isbn)}')" class="px-4 py-2.5 rounded-2xl border border-stoneborder text-sm font-medium text-taupe hover:text-terracotta">Remove</button>`
-                : `<button onclick="returnLoan('${escAttr(loan.memberId)}','${escAttr(book.isbn)}'); closeBookDrawer();" class="flex-1 py-2.5 rounded-2xl bg-sage hover:bg-green-800 text-white text-sm font-medium">Return Book</button>`;
+                ? `<button onclick="closeDrawer('book-drawer'); switchTab('circulation');" class="btn btn-accent" style="flex:1;">Borrow</button>
+                   <button onclick="removeBook('${escAttr(book.isbn)}')" class="btn btn-outline">Remove</button>`
+                : `<button onclick="returnLoan('${escAttr(loan.memberId)}','${escAttr(book.isbn)}'); closeDrawer('book-drawer');" class="btn btn-sage" style="flex:1;">Return Book</button>`;
             openDrawer('book-drawer');
         }
 
-        function closeBookDrawer() { closeDrawer('book-drawer'); }
-        function openAddBookDrawer() { openDrawer('add-drawer'); }
-        function closeAddBookDrawer() { closeDrawer('add-drawer'); }
-        function openAddMemberDrawer() { openDrawer('member-drawer'); }
-        function closeAddMemberDrawer() { closeDrawer('member-drawer'); }
-
-        function openDrawer(id) {
-            const el = document.getElementById(id);
-            el.classList.remove('hidden');
-            requestAnimationFrame(() => {
-                el.querySelector('.drawer-backdrop').classList.remove('opacity-0');
-                el.querySelector('.drawer-panel').classList.remove('translate-x-full');
-            });
-            lucide.createIcons();
-        }
-        function closeDrawer(id) {
-            const el = document.getElementById(id);
-            el.querySelector('.drawer-backdrop').classList.add('opacity-0');
-            el.querySelector('.drawer-panel').classList.add('translate-x-full');
-            setTimeout(() => el.classList.add('hidden'), 260);
-        }
+        function openDrawer(id) { document.getElementById(id).classList.remove('hidden'); }
+        function closeDrawer(id) { document.getElementById(id).classList.add('hidden'); }
 
         function showToast(msg, isError = false) {
             const container = document.getElementById('toast-container');
             const toast = document.createElement('div');
-            toast.className = `pointer-events-auto flex items-center gap-2 px-4 py-3 rounded-2xl ${isError ? 'bg-terracotta' : 'bg-espresso'} text-white text-xs sm:text-sm font-medium shadow-lift transition-all duration-300 translate-y-3 opacity-0`;
-            toast.innerHTML = `<i data-lucide="${isError ? 'alert-circle' : 'check-circle-2'}" class="w-4 h-4 shrink-0"></i><span>${escHtml(msg)}</span>`;
+            toast.className = `toast ${isError ? 'error' : ''}`;
+            toast.textContent = msg;
             container.appendChild(toast);
-            lucide.createIcons();
-            requestAnimationFrame(() => toast.classList.remove('translate-y-3', 'opacity-0'));
-            setTimeout(() => { toast.classList.add('translate-y-3', 'opacity-0'); setTimeout(() => toast.remove(), 300); }, 3000);
+            setTimeout(() => toast.remove(), 3500);
         }
 
         function escHtml(s) { return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
