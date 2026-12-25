@@ -1,5 +1,7 @@
 package com.librarymanagementsystem.web;
 
+import com.sun.net.httpserver.Filter;
+
 import com.librarymanagementsystem.model.Book;
 import com.librarymanagementsystem.model.GuestMember;
 import com.librarymanagementsystem.model.Loan;
@@ -59,13 +61,59 @@ public class LibraryWebServer {
         registerRoutes();
     }
 
+    private Filter createCorsFilter() {
+        return new Filter() {
+            @Override
+            public void doFilter(HttpExchange exchange, Chain chain) throws IOException {
+                String allowedOrigin = System.getenv("FRONTEND_ORIGIN");
+
+                if (allowedOrigin != null && !allowedOrigin.isBlank()) {
+                    exchange.getResponseHeaders().set("Access-Control-Allow-Origin", allowedOrigin);
+                    exchange.getResponseHeaders().set("Vary", "Origin");
+                }
+
+                exchange.getResponseHeaders().set(
+                        "Access-Control-Allow-Methods", "GET, POST, DELETE, OPTIONS"
+                );
+                exchange.getResponseHeaders().set(
+                        "Access-Control-Allow-Headers", "Content-Type"
+                );
+
+                if ("OPTIONS".equalsIgnoreCase(exchange.getRequestMethod())) {
+                    exchange.sendResponseHeaders(204, -1);
+                    return;
+                }
+
+                chain.doFilter(exchange);
+            }
+
+            @Override
+            public String description() {
+                return "CORS filter";
+            }
+        };
+    }
+
+
     private void registerRoutes() {
+        Filter corsFilter = createCorsFilter();
+
         server.createContext("/", this::handleIndex);
-        server.createContext("/api/books", this::handleBooks);
-        server.createContext("/api/members", this::handleMembers);
-        server.createContext("/api/loans/borrow", this::handleBorrow);
-        server.createContext("/api/loans/return", this::handleReturn);
-        server.createContext("/api/loans", this::handleLoans);
+
+        server.createContext("/api/books", this::handleBooks)
+                .getFilters().add(corsFilter);
+
+        server.createContext("/api/members", this::handleMembers)
+                .getFilters().add(corsFilter);
+
+        server.createContext("/api/loans/borrow", this::handleBorrow)
+                .getFilters().add(corsFilter);
+
+        server.createContext("/api/loans/return", this::handleReturn)
+                .getFilters().add(corsFilter);
+
+        server.createContext("/api/loans", this::handleLoans)
+                .getFilters().add(corsFilter);
     }
 
     public void start() {
