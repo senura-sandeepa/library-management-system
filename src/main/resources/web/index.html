@@ -738,7 +738,7 @@
             loadAll(false);
         });
 
-        const API_BASE_URL = window.API_BASE_URL || '';
+        const API_BASE_URL = 'https://library-management-system-8d1f.onrender.com';
 
         async function api(url, options = {}) {
             const res = await fetch(`${API_BASE_URL}${url}`, {
