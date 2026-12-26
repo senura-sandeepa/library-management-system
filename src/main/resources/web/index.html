@@ -468,6 +468,70 @@
             box-shadow: var(--shadow-lift);
         }
         .toast.error { background: var(--accent); }
+
+        /* Mobile header: keep the brand and refresh control together,
+           and let navigation scroll horizontally instead of wrapping. */
+        @media (max-width: 600px) {
+            .site-header {
+                padding: 8px 10px 6px;
+            }
+
+            .header-bar {
+                display: grid;
+                grid-template-columns: minmax(0, 1fr) 36px;
+                grid-template-areas:
+                    "brand refresh"
+                    "nav nav";
+                align-items: center;
+                gap: 10px 8px;
+                padding: 10px;
+                border-radius: 22px;
+            }
+
+            .brand {
+                grid-area: brand;
+                min-width: 0;
+                justify-self: start;
+            }
+
+            .brand-title {
+                font-size: clamp(0.88rem, 4vw, 1.05rem);
+                white-space: nowrap;
+            }
+
+            .brand-icon {
+                width: 32px;
+                height: 32px;
+            }
+
+            .header-bar > .nav-group {
+                grid-area: nav;
+                display: flex;
+                flex-wrap: nowrap;
+                width: 100%;
+                min-width: 0;
+                overflow-x: auto;
+                overflow-y: hidden;
+                scrollbar-width: none;
+                -webkit-overflow-scrolling: touch;
+            }
+
+            .header-bar > .nav-group::-webkit-scrollbar {
+                display: none;
+            }
+
+            .nav-pill {
+                flex: 0 0 auto;
+                padding: 7px 12px;
+                font-size: 0.82rem;
+            }
+
+            .header-bar > .icon-btn {
+                grid-area: refresh;
+                justify-self: end;
+            }
+        }
+
     </style>
 </head>
 <body>
